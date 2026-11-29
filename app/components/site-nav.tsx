@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { track } from '../../lib/analytics';
 import BrandLogo from './brand-logo';
 import { etsyShopLink } from '../../lib/site';
-// Five service pages fold into two short lists, so the whole menu fits on a laptop
+// Six service pages fold into two short lists, so the whole menu fits on a laptop
 // screen instead of collapsing to a button below 1400px.
 const groups = [
   { id: 'bulk', label: 'Bulk & trade', links: [
@@ -15,14 +15,20 @@ const groups = [
   { id: 'events', label: 'Events', links: [
     ['Corporate gifts & event favours', 'For businesses and events', '/pages/events-custom-gifts'],
     ['Bonbonniere & keepsakes', 'Weddings, christenings and baptisms', '/pages/bonbonniere-custom'],
+    ['Trophies & awards', 'Corporate, sports and club presentations', '/pages/trophies-awards'],
   ] },
 ] as const;
 export default function SiteNav() {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  // A pointer crossing the 16px gap between a toggle and its panel leaves the group for a
+  // moment, so closing on hover-out waits long enough to survive the trip.
+  const hoverClose = useRef<number | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const cancelClose = () => { if (hoverClose.current !== null) { clearTimeout(hoverClose.current); hoverClose.current = null; } };
+  useEffect(() => cancelClose, []);
   useEffect(() => { setOpen(false); setOpenGroup(null); }, [pathname]);
   useEffect(() => {
     if (!openGroup) return;
@@ -74,7 +80,9 @@ export default function SiteNav() {
           button is hidden and the list shows under a plain label instead. */}
       {groups.map(group => {
         const current = group.links.some(([, , href]) => pathname === href);
-        return <div className="nav-group" key={group.id}>
+        return <div className="nav-group" key={group.id}
+          onPointerEnter={event => { if (event.pointerType === 'mouse') { cancelClose(); setOpenGroup(group.id); } }}
+          onPointerLeave={event => { if (event.pointerType === 'mouse') { cancelClose(); hoverClose.current = window.setTimeout(() => setOpenGroup(null), 180); } }}>
           <button type="button" id={'nav-toggle-' + group.id} className="nav-group-toggle" aria-expanded={openGroup === group.id} aria-controls={'nav-group-' + group.id} data-current={current || undefined} onClick={() => setOpenGroup(openGroup === group.id ? null : group.id)}>{group.label} <span aria-hidden="true">▾</span></button>
           <div className={'nav-group-panel' + (openGroup === group.id ? ' is-open' : '')} id={'nav-group-' + group.id}>
             <p className="nav-group-label">{group.label}</p>

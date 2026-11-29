@@ -50,6 +50,11 @@
       "source": "Red_Valentine_s_Chocolate_Gift_Box_with_White_Ribbon_and_Customisable_Plaque.jpg",
       "output": "public/work/red-gift-box.webp",
       "bytes": 55284
+    },
+    {
+      "source": "presentation-trophies.webp",
+      "output": "public/work/presentation-trophies.webp",
+      "bytes": 93428
     }
   ]
 }

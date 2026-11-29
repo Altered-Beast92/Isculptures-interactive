@@ -37,6 +37,11 @@ export const projects: Project[] = [
     description: 'These figures show what a custom character sculpture can look like. Send us the subject, rough size, finish and quantity, and we’ll work out the design involved in your quote.',
     tags: ['Character sculptures', 'Custom keepsakes', 'Decorative pieces'],
     images: [media['custom-sculptures']] },
+  { slug: 'presentation-trophies', title: 'Gold presentation trophies', category: 'events',
+    summary: 'Three matching gold trophies with teal banded bases, printed and finished as one set.',
+    description: 'One design printed three times over and finished the same way each time, so every piece on the presentation table belongs with the others. Wording on the base is embossed rather than engraved. For your own awards, tell us the categories, the wording for each piece and your presentation date, and we’ll quote the set.',
+    tags: ['Custom trophies', 'Matching sets', 'Awards & presentations'],
+    images: [media['presentation-trophies']] },
 ];
 export const getProject = (slug: string) => projects.find(p => p.slug === slug);
 export const featuredProjects = () => projects.filter(p => p.featured);
