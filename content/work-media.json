@@ -89,5 +89,12 @@
     "width": 1080,
     "height": 813,
     "smallWidth": 640
+  },
+  "presentation-trophies": {
+    "src": "/work/presentation-trophies.webp",
+    "alt": "Three matching gold presentation trophies with teal banded bases, printed as one set",
+    "width": 899,
+    "height": 766,
+    "smallWidth": 640
   }
 }

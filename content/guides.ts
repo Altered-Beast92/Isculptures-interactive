@@ -62,6 +62,20 @@ const occasionGuides: Guide[] = [
 ];
 export const guides: Guide[] = [
   {
+    slug: 'custom-trophies-corporate-awards', title: 'Ordering custom trophies and corporate awards',
+    summary: 'How to order custom trophies and corporate awards: planning from the presentation date, the winners list, embossed wording and annual reorders.',
+    category: 'AWARDS & TROPHIES', image: 'presentation-trophies', project: 'presentation-trophies',
+    service: 'trophies-awards', serviceLabel: 'Trophies & awards', enquiryRoute: 'bulk',
+    published: '2026-11-29', updated: '2026-11-29', readMinutes: 6,
+    takeaways: [
+      'Work back from the day the awards must be in your hands: at least two weeks, and at least three weeks for 50 pieces or more.',
+      'The winners list, categories, wording, logo and brand colours are the whole brief, and you approve every name before printing.',
+      'Wording is embossed or printed in colour, never engraved, so long names need room designed in from the start.',
+      'We keep the design on file, so an annual award is reordered with only the names, categories and year changed.',
+    ],
+    hero: { source: 'work', key: 'presentation-trophies' },
+  },
+  {
     slug: 'personalised-christmas-place-settings', title: 'Personalised Christmas place settings for events',
     summary: 'Name place settings for Christmas dinners, venues and events: choosing a piece, counting seats, checking names and planning the date.',
     category: 'CHRISTMAS EVENTS', image: 'personalised-batch', project: 'personalised-boxed-keepsakes',

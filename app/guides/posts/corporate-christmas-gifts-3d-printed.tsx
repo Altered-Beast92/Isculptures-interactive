@@ -136,7 +136,8 @@ export default function CorporateChristmasGifts() {
       <p>
         If you are ordering for a client event rather than a gift list, our{' '}
         <a href="/pages/wholesale">wholesale and bulk page</a> explains how batches work. If you will want the same gift again
-        next year, say so, and see <a href="/pages/ongoing-supply">repeat orders and ongoing supply</a>.
+        next year, say so, and see <a href="/pages/ongoing-supply">repeat orders and ongoing supply</a>. For a staff awards night
+        rather than a gift list, see <a href="/guides/custom-trophies-corporate-awards">ordering custom trophies and corporate awards</a>.
       </p>
 
       <h2>Next step</h2>

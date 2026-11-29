@@ -11,6 +11,7 @@ const groups = [
     ['Bonbonniere & keepsakes', '/pages/bonbonniere-custom'],
     ['Parts & prototypes', '/pages/industrial'],
     ['Repeat orders & supply', '/pages/ongoing-supply'],
+    ['Trophies & awards', '/pages/trophies-awards'],
   ] },
   { title: 'Studio', links: [
     ['Statues & icons', '/products'],
