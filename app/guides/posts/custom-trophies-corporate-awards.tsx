@@ -94,7 +94,7 @@ export default function CustomTrophiesCorporateAwards() {
         many times as the night needs, with the text telling them apart.
       </p>
       <p>
-        There is no minimum order, and larger quantities bring the price per piece down. What moves the price most is the
+        Larger quantities bring the price per piece down. What moves the price most is the
         size of the piece and the colour options you choose, then the design work, the number of versions and the packaging.
         We publish no price bands for custom work, because those four things change the answer every time. Our guide to{' '}
         <a href="/guides/what-affects-bulk-3d-printing-cost">what affects bulk 3D printing cost</a> goes through each of them

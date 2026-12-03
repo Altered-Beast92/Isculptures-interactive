@@ -43,6 +43,24 @@ export function guideReadMinutes(guide: Guide, bodyWords = 0): number {
 /** Newest first by `updated`. The sort is stable, so guides sharing a date keep their listed order. */
 export const guidesByUpdated = () => [...guides].sort((a, b) => guideUpdated(b).localeCompare(guideUpdated(a)));
 
+/** The services under each menu in app/components/site-nav.tsx: bulk and trade, then events. */
+const SERVICE_GROUPS = [
+  ['wholesale', 'ongoing-supply', 'industrial'],
+  ['events-custom-gifts', 'bonbonniere-custom', 'trophies-awards'],
+];
+const sameGroup = (a: string, b: string) => SERVICE_GROUPS.some(group => group.includes(a) && group.includes(b));
+
+/** The "More guides" picks for a guide: the same service first, then the same menu, newest published
+ *  first. Picking by topic sends a reader somewhere useful and spreads links across the blog; taking
+ *  the first two guides in the list had put the same two under almost every post. */
+export function relatedGuides(guide: Guide, count = 2): Guide[] {
+  const score = (other: Guide) => (other.service === guide.service ? 2 : sameGroup(other.service, guide.service) ? 1 : 0);
+  return guides
+    .filter(other => other.slug !== guide.slug)
+    .sort((a, b) => score(b) - score(a) || guidePublished(b).localeCompare(guidePublished(a)))
+    .slice(0, count);
+}
+
 export const monthYear = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export function guideProducts(guide: Guide): Product[] {

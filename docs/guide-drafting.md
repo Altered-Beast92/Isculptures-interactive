@@ -223,7 +223,9 @@ npm run build:web
 
 `check:guides` errors: a registered body without metadata (or the reverse), a link to a route that doesn't exist,
 no link to another guide or to a service page, an etsy.com link, an unknown product or photo, a description over
-155 characters, duplicate slugs or near-duplicate titles. Warnings: fewer than two product links, takeaways not 3 to 4,
+155 characters, duplicate slugs or near-duplicate titles, a minimum order quantity or a phrase this playbook bans
+anywhere in a guide, and an AU$ figure that isn't a current price in content/products.ts of a piece the guide lists or
+links (a total of the other figures in the same sentence is fine). Warnings: fewer than two product links, takeaways not 3 to 4,
 a body under 900 words, a title over 60 characters.
 
 ## The pull request
