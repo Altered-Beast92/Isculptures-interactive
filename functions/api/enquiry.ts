@@ -66,42 +66,124 @@ async function fileLink(env: Env, origin: string, key: string) {
   url.searchParams.set('signature', await sign(env.FILE_LINK_SECRET!, key + ':' + expires));
   return url.href;
 }
-async function sendEmail(env: Env, idempotency: string, to: string, subject: string, body: string, replyTo?: string) {
+// The sender shows as a name in the inbox list, not a bare address, unless the variable already carries one.
+const sender = (env: Env, name: string) => env.ENQUIRY_FROM!.includes('<') ? env.ENQUIRY_FROM! : name + ' <' + env.ENQUIRY_FROM + '>';
+async function sendEmail(env: Env, idempotency: string, to: string, subject: string, text: string, html: string, from: string, replyTo?: string) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST', signal: AbortSignal.timeout(10000),
     headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': idempotency },
-    body: JSON.stringify({ from: env.ENQUIRY_FROM, to: [to], reply_to: replyTo, subject, text: body, html: '<pre style="white-space:pre-wrap;font:15px/1.6 sans-serif">' + escape(body) + '</pre>' })
+    body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text, html })
   });
   if (!response.ok) throw new Error('Email delivery failed: ' + response.status);
 }
+const ROUTE_LABELS: Record<string, string> = { bulk: 'Event favours & gifts', supply: 'Business & repeat orders', design: 'Start from an idea', file: 'I have a 3D file' };
+// Dates the visitor picked are calendar days, so they are read in UTC and never shift a day.
+const calendarDay = (date: string) => new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date + 'T00:00:00Z'));
+const sydneyDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date(iso));
+const sydneyTime = (iso: string) => new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+const fileSize = (bytes: number) => bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+const plural = (count: number, word: string) => count + ' ' + word + (count === 1 ? '' : 's');
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean)
+  .map(part => '<p style="margin:0 0 12px">' + escape(part).replace(/\n/g, '<br>') + '</p>').join('');
+const FONT = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+function shell(preheader: string, inner: string) {
+  return '<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>'
+    + '<body style="margin:0;padding:0;background:#efe9dd">'
+    + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + escape(preheader) + '</div>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe9dd"><tr><td align="center" style="padding:24px 12px">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:10px;overflow:hidden;font-family:' + FONT + ';color:#1d211e">'
+    + inner + '</table></td></tr></table></body></html>';
+}
+const section = (title: string, body: string) => '<tr><td style="padding:22px 32px 4px"><p style="margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a7466;font-weight:700">' + escape(title) + '</p>' + body + '</td></tr>';
+const rows = (entries: [string, string][]) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.5">'
+  + entries.map(([label, value]) => '<tr><td style="padding:6px 12px 6px 0;width:38%;color:#6b665b;vertical-align:top;border-bottom:1px solid #eee8dc">' + escape(label) + '</td><td style="padding:6px 0;vertical-align:top;border-bottom:1px solid #eee8dc">' + value + '</td></tr>').join('') + '</table>';
+const button = (href: string, label: string, primary = true) => '<a href="' + escape(href) + '" style="display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:6px;font-size:14px;font-weight:700;text-decoration:none;'
+  + (primary ? 'background:#1f2b23;color:#f4ecdc' : 'background:#ffffff;color:#1f2b23;border:1px solid #1f2b23') + '">' + escape(label) + '</a>';
+const link = (href: string, label: string) => '<a href="' + escape(href) + '" style="color:#1f2b23">' + escape(label) + '</a>';
+
+/** The studio's notification: who, what and by when at the top, then the brief in their words, then only the details
+ *  they actually gave. Unanswered fields are dropped; the full record stays in R2. */
+export function studioEmail(record: RecordData, files: { name: string; size: number; url: string }[]) {
+  const route = ROUTE_LABELS[record.route] || record.route;
+  const firstName = record.contact.name.split(/\s+/)[0];
+  const days = record.requiredBy ? Math.round((Date.parse(record.requiredBy + 'T00:00:00Z') - Date.parse(sydneyDate(record.receivedAt) + 'T00:00:00Z')) / 86400000) : null;
+  const countdown = days === null ? '' : days < 0 ? 'already passed' : days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days';
+  const neededBy = record.requiredBy ? calendarDay(record.requiredBy) + ' (' + countdown + (record.deadlineFixed ? ', fixed deadline' : '') + ')' : record.deadlineFixed ? 'No date given, but the deadline is fixed' : '';
+  const summary = [route, record.quantity ? plural(record.quantity, 'piece') : '', record.requiredBy ? 'needed ' + calendarDay(record.requiredBy).replace(/ \d{4}$/, '') : ''].filter(Boolean);
+  const subject = 'Quote request: ' + record.contact.name + ' · ' + summary.join(' · ') + ' · #' + record.id.slice(0, 8);
+  const contact: [string, string, string][] = [
+    ['Email', record.contact.email, link('mailto:' + record.contact.email, record.contact.email)],
+    ['Phone', record.contact.phone, link('tel:' + record.contact.phone.replace(/[^\d+]/g, ''), record.contact.phone)],
+    ['Company', record.contact.company, escape(record.contact.company)],
+    ['Enquiring as', record.contact.customerType, escape(record.contact.customerType)]];
+  const plain = (value: string | number | null) => value === null || value === '' ? '' : String(value);
+  const details: [string, string][] = ([
+    ['Quantity per order', plain(record.quantity)], ['Annual quantity', plain(record.annualQuantity)], ['How often', record.frequency],
+    ['Needed by', neededBy], ['Delivery suburb or postcode', record.postcode], ['Delivery notes', record.destinations],
+    ['Size', record.dimensions], ['Finish, colour or branding', record.finish], ['Material', record.material],
+    ['Packaging', record.packaging], ['Budget (AUD)', record.budget], ['Anything else', record.notes]] as [string, string][]).filter(([, value]) => value);
+  const utm = [['source', record.campaign.source], ['medium', record.campaign.medium], ['campaign', record.campaign.campaign]].filter(([, value]) => value);
+  const origin: [string, string][] = ([
+    ['Heard about us', [record.heardFrom, record.heardFromDetail].filter(Boolean).join(' — ')],
+    ['Came from', record.referrerHost.replace(/^www\./, '')],
+    ['Campaign', utm.map(([label, value]) => label + '=' + value).join(' · ')]] as [string, string][]).filter(([, value]) => value);
+  const expires = files.length ? calendarDay(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)) : '';
+  const received = sydneyTime(record.receivedAt) + ' Sydney time';
+
+  // Plain text for clients that do not show HTML: the same order, the same omissions.
+  const text = [
+    ['New quote request from ' + record.contact.name, summary.join(' · ')],
+    ['THEIR BRIEF', record.brief],
+    ['CONTACT', ...contact.filter(([, value]) => value).map(([label, value]) => label + ': ' + value)],
+    details.length ? ['DETAILS', ...details.map(([label, value]) => label + ': ' + value)] : [],
+    files.length ? ['FILES (links work until ' + expires + ')', ...files.flatMap(file => [file.name + ' (' + fileSize(file.size) + ')', file.url])] : [],
+    origin.length ? ['HOW THEY FOUND US', ...origin.map(([label, value]) => label + ': ' + value)] : [],
+    ['Reference ' + record.id + ' · received ' + received]
+  ].filter(group => group.length).map(group => group.join('\n')).join('\n\n');
+
+  const html = shell(summary.join(' · ') + ' — ' + record.brief.slice(0, 120),
+    '<tr><td style="background:#1f2b23;padding:26px 32px;color:#f4ecdc">'
+      + '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e6d4b1;font-weight:700">New quote request</p>'
+      + '<h1 style="margin:0 0 6px;font-size:26px;line-height:1.2;font-weight:700;color:#ffffff">' + escape(record.contact.name) + '</h1>'
+      + (record.contact.company ? '<p style="margin:0 0 10px;font-size:15px;color:#e8e1d2">' + escape(record.contact.company) + '</p>' : '')
+      + '<p style="margin:0;font-size:15px;color:#e6d4b1">' + summary.map(escape).join(' &nbsp;·&nbsp; ') + '</p></td></tr>'
+    + '<tr><td style="padding:22px 32px 0">' + button('mailto:' + record.contact.email + '?subject=' + encodeURIComponent('Your quote request — Impeccable Sculptures'), 'Reply to ' + firstName)
+      + (record.contact.phone ? button('tel:' + record.contact.phone.replace(/[^\d+]/g, ''), 'Call ' + record.contact.phone, false) : '') + '</td></tr>'
+    + section('Their brief', '<div style="font-size:16px;line-height:1.6;padding:16px 18px;background:#f7f3ea;border-left:3px solid #e6d4b1;border-radius:4px">' + paragraphs(record.brief) + '</div>')
+    + section('Contact', rows(contact.filter(([, value]) => value).map(([label, , markup]) => [label, markup])))
+    + (details.length ? section('Details', rows(details.map(([label, value]) => [label, escape(value)]))) : '')
+    + (files.length ? section('Files', files.map(file => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;border:1px solid #e3dccd;border-radius:6px"><tr>'
+        + '<td style="padding:10px 14px;font-size:14px;word-break:break-all">' + escape(file.name) + '<br><span style="color:#7a7466;font-size:13px">' + fileSize(file.size) + '</span></td>'
+        + '<td align="right" style="padding:10px 14px;white-space:nowrap"><a href="' + escape(file.url) + '" style="font-size:14px;font-weight:700;color:#1f2b23">Download</a></td></tr></table>').join('')
+        + '<p style="margin:4px 0 0;font-size:13px;color:#7a7466">Private links. They work until ' + escape(expires) + '.</p>') : '')
+    + (origin.length ? section('How they found us', rows(origin.map(([label, value]) => [label, escape(value)]))) : '')
+    + '<tr><td style="padding:22px 32px 26px;font-size:12px;line-height:1.5;color:#8a8475">Received ' + escape(received) + '<br>Reference ' + escape(record.id) + '</td></tr>');
+  return { subject, text, html };
+}
+export function receiptEmail(record: RecordData) {
+  const subject = 'We’ve got your quote request — Impeccable Sculptures';
+  const lines = ['Hi ' + record.contact.name.split(/\s+/)[0] + ',', 'Thanks for your enquiry. We’ve saved your brief and the studio will reply to this email address.',
+    'Sending an enquiry doesn’t confirm an order or reserve a production slot. If you need to add anything, just reply to this email.', 'Your reference: ' + record.id];
+  const text = lines.join('\n\n') + '\n\nImpeccable Sculptures\ninfo@isculptures.com.au · 0437 383 684';
+  const html = shell('Thanks — we’ve saved your brief and will reply soon.',
+    '<tr><td style="background:#1f2b23;padding:26px 32px"><h1 style="margin:0;font-size:22px;color:#ffffff">Thanks, we’ve got your enquiry</h1></td></tr>'
+    + '<tr><td style="padding:24px 32px 8px;font-size:16px;line-height:1.6">' + lines.slice(0, 3).map(line => '<p style="margin:0 0 14px">' + escape(line) + '</p>').join('') + '</td></tr>'
+    + '<tr><td style="padding:0 32px 26px;font-size:13px;line-height:1.6;color:#7a7466">Your reference: ' + escape(record.id) + '<br><br>Impeccable Sculptures<br>'
+    + link('mailto:info@isculptures.com.au', 'info@isculptures.com.au') + ' · ' + link('tel:+61437383684', '0437 383 684') + '</td></tr>');
+  return { subject, text, html };
+}
 export async function notify(record: RecordData, env: Env, origin: string) {
   if (!env.RESEND_API_KEY || !env.ENQUIRY_TO || !env.ENQUIRY_FROM || !env.FILE_LINK_SECRET || !env.ENQUIRIES) return record;
-  // Unanswered fields are dropped, so the studio reads only what the visitor actually filled in. The full record stays in R2.
-  const filled = (entries: [string, string | number | null][]) => entries.filter(([, value]) => value !== '' && value !== null).map(([label, value]) => label + ': ' + value);
-  const delivery = record.requiredBy ? record.requiredBy + (record.deadlineFixed ? ' (fixed deadline)' : '') : record.deadlineFixed ? 'Not given — deadline is fixed' : '';
-  const utm: [string, string][] = [['source', record.campaign.source], ['medium', record.campaign.medium], ['campaign', record.campaign.campaign]];
-  const campaign = utm.filter(([, value]) => value).map(([label, value]) => label + '=' + value).join(' · ');
-  const attachments: string[] = [];
-  for (const file of record.attachments) attachments.push(file.name + ' (' + file.size + ' bytes): ' + await fileLink(env, origin, file.key));
-  // A group that loses every line loses its separator too, so no run of blank lines survives.
-  const lines = [
-    filled([['Reference', record.id], ['Received', record.receivedAt], ['Enquiry type', record.route]]),
-    filled([['Name', record.contact.name], ['Email', record.contact.email], ['Company', record.contact.company],
-      ['Phone', record.contact.phone], ['Customer type', record.contact.customerType]]),
-    filled([['Brief', record.brief], ['Quantity per order', record.quantity], ['Annual quantity', record.annualQuantity],
-      ['Frequency', record.frequency], ['Material', record.material], ['Dimensions', record.dimensions],
-      ['Finish / branding', record.finish], ['Packaging', record.packaging], ['Budget (AUD)', record.budget]]),
-    filled([['Required delivery', delivery], ['Postcode / suburb', record.postcode], ['Delivery notes', record.destinations], ['Other notes', record.notes]]),
-    // Records stored before this field existed have no heardFrom, so missing values drop out too.
-    filled([['Heard about us', [record.heardFrom, record.heardFromDetail].filter(Boolean).join(' — ')], ['Campaign', campaign], ['Referrer host', record.referrerHost]]),
-    attachments.length ? ['Private attachments (links expire in 7 days):', ...attachments] : []
-  ].filter(group => group.length).flatMap((group, index) => index ? ['', ...group] : group);
   if (record.notification !== 'sent') {
-    try { await sendEmail(env, record.id + '-studio', env.ENQUIRY_TO, 'Project enquiry — ' + record.contact.name + ' — ' + record.id, lines.join('\n'), record.contact.email); record.notification = 'sent'; }
+    try {
+      const files = await Promise.all(record.attachments.map(async file => ({ name: file.name, size: file.size, url: await fileLink(env, origin, file.key) })));
+      const email = studioEmail(record, files);
+      await sendEmail(env, record.id + '-studio', env.ENQUIRY_TO, email.subject, email.text, email.html, sender(env, 'Website enquiry'), record.contact.email); record.notification = 'sent';
+    }
     catch { console.error('enquiry_notification_pending', record.id); }
   }
   if (record.receipt !== 'sent') {
-    try { await sendEmail(env, record.id + '-receipt', record.contact.email, 'Your iSculptures enquiry — ' + record.id, 'Thank you for your enquiry.\n\nReference: ' + record.id + '\n\nYour brief has been saved. The studio will review your requirements and reply to this email address. An enquiry does not confirm an order or reserve production.\n\nFor updates, reply quoting your reference.\niSculptures\ninfo@isculptures.com.au\n0437 383 684', env.ENQUIRY_TO); record.receipt = 'sent'; }
+    try { const email = receiptEmail(record); await sendEmail(env, record.id + '-receipt', record.contact.email, email.subject, email.text, email.html, sender(env, 'Impeccable Sculptures'), env.ENQUIRY_TO); record.receipt = 'sent'; }
     catch { console.error('enquiry_receipt_pending', record.id); }
   }
   await env.ENQUIRIES.put(keyFor(record.id), JSON.stringify(record), { httpMetadata: { contentType: 'application/json' } });

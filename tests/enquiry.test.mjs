@@ -196,14 +196,17 @@ test('the studio email carries only answered fields and a readable campaign', as
     let at = responses.length;
     assert.equal((await handleEnquiry(submit(blank, held, [0]), environment)).status, 200);
     const sparse = responses[at].text;
-    for (const label of ['Company', 'Phone', 'Customer type', 'Quantity per order', 'Annual quantity', 'Frequency', 'Material',
-      'Dimensions', 'Finish / branding', 'Packaging', 'Budget (AUD)', 'Required delivery', 'Fixed deadline', 'Postcode / suburb',
-      'Delivery notes', 'Other notes', 'Heard about us', 'Campaign', 'Referrer host'])
+    for (const label of ['Company', 'Phone', 'Enquiring as', 'Quantity per order', 'Annual quantity', 'How often', 'Material',
+      'Size', 'Finish, colour or branding', 'Packaging', 'Budget (AUD)', 'Needed by', 'Delivery suburb or postcode',
+      'Delivery notes', 'Anything else', 'Heard about us', 'Campaign', 'Came from'])
       assert.ok(!sparse.includes(label + ':'), label + ' is left out when it was not answered');
     assert.ok(!sparse.includes('\n\n\n'), 'a group that loses every line loses its separator too');
-    assert.ok(sparse.includes('Brief: ' + blank.brief) && sparse.includes('part.stl'), 'answers and attachments still arrive');
+    assert.ok(!sparse.includes('DETAILS') && !sparse.includes('HOW THEY FOUND US'), 'a section with no answers is left out');
+    assert.ok(sparse.includes('THEIR BRIEF\n' + blank.brief) && sparse.includes('part.stl'), 'answers and attachments still arrive');
+    assert.ok(responses[at].html.includes('Their brief') && !responses[at].html.includes('<pre'), 'the studio gets a laid-out email, not preformatted text');
+    assert.match(responses[at].from, /^Website enquiry </, 'the sender shows as a name in the inbox');
 
-    const tagged = payload({ campaign: { source: 'google', medium: 'cpc', campaign: 'spring-2026' }, heardFrom: 'Church or parish', heardFromDetail: 'St Example' });
+    const tagged = payload({ campaign: { source: 'google', medium: 'cpc', campaign: 'spring-2026' }, heardFrom: 'Church or parish', heardFromDetail: 'St Example', notes: 'Use <b>bold</b> & "quotes"' });
     const { body: second } = await claim(environment, tagged.submissionId);
     at = responses.length;
     assert.equal((await handleEnquiry(submit(tagged, second), environment)).status, 200);
@@ -211,8 +214,10 @@ test('the studio email carries only answered fields and a readable campaign', as
     assert.ok(complete.includes('Campaign: source=google · medium=cpc · campaign=spring-2026'), 'the campaign reads as text, not JSON');
     assert.ok(!complete.includes('{'), 'no raw JSON reaches the studio');
     assert.ok(complete.includes('Heard about us: Church or parish — St Example'), 'how they heard reads as one line with its detail');
-    assert.ok(complete.includes('Required delivery: ' + tagged.requiredBy + ' (fixed deadline)'), 'a fixed deadline rides on the date it fixes');
-    assert.ok(!complete.includes('Private attachments'), 'an enquiry without files carries no attachment heading');
+    assert.match(complete, /Needed by: \w{3}, \d{1,2} \w{3} \d{4} \(in \d+ days, fixed deadline\)/, 'a fixed deadline rides on the date it fixes, written as a day');
+    assert.ok(!complete.includes('FILES'), 'an enquiry without files carries no files heading');
+    assert.ok(responses[at].html.includes('Use &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quotes&quot;') && !responses[at].html.includes('<b>bold'), 'visitor text is escaped in the HTML');
+    assert.match(responses[at].subject, /^Quote request: Test Buyer · Business & repeat orders · 100 pieces · needed /, 'the subject says who, what and when');
   } finally { globalThis.fetch = original; }
 });
 test('administration stays authenticated', async () => {
