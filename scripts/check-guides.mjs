@@ -9,6 +9,9 @@
 //   - an unknown product slug or photo reference
 //   - a description (the summary) over 155 characters
 //   - duplicate slugs, or near-duplicate titles (word overlap of 0.6 or more after stop words)
+//   - a minimum order quantity, or a phrase docs/guide-drafting.md bans, anywhere in a guide's text
+//   - an AU$ figure in a TSX body that isn't a current catalogue price of a piece the guide lists or
+//     links (a total of the other figures in the same sentence is allowed)
 // Warnings (printed only), for TSX guides:
 //   - fewer than 2 product links, takeaways not 3 to 4, a body under 900 words, no readMinutes
 // Warning for every guide: a title over 60 characters.
@@ -71,9 +74,30 @@ for (let i = 0; i < guides.length; i++) for (let j = i + 1; j < guides.length; j
   if (overlap >= 0.6) errors.push(`${guides[i].slug} and ${guides[j].slug}: titles are near-duplicates (word overlap ${overlap.toFixed(2)})`);
 }
 
-const wordCount = source => source
+// A TSX body as plain text: comments (TODO(owner) notes included), imports and markup removed.
+const bodyText = source => source
   .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ').replace(/^\s*(import|export)\b.*$/gm, ' ')
-  .replace(/<[^>]+>/g, ' ').replace(/[{}]/g, ' ').split(/\s+/).filter(word => /[A-Za-z0-9]/.test(word)).length;
+  .replace(/<[^>]+>/g, ' ').replace(/\{'\s*'\}/g, ' ').replace(/[{}]/g, ' ').replace(/\s+/g, ' ').trim();
+const wordCount = source => bodyText(source).split(/\s+/).filter(word => /[A-Za-z0-9]/.test(word)).length;
+
+// Writing rules from docs/guide-drafting.md. They are checked here as well as in the drafter's prompt,
+// so a guide written any other way can't publish with them either.
+const MINIMUM = /\b(?:there is|there's|there’s|with|has|have) no minimum\b|\bno minimum (?:order|quantit|number|purchase)|\bminimum (?:order|quantit|purchase|run|batch)|\b(?:order|quantity) minimum\b|\bMOQ\b|\b\d+[- ](?:unit|piece)s? minimum\b|\bminimum of \d+ ?(?:units|pieces|items|sets)\b/i;
+const BANNED = [
+  /\bdelv(?:e|es|ed|ing)\b/i, /\bnavigat(?:e|es|ing) the landscape\b/i, /\bleverag(?:e|es|ed|ing)\b/i, /\brobust\b/i,
+  /\bseamless(?:ly)?\b/i, /\bgame[- ]changers?\b/i, /\bit[’']s important to note\b/i, /\bwhen it comes to\b/i,
+  /\bnot just\b[^.!?]{1,80}?\bbut\b/i, /\bwhether you[’']re\b[^.!?]{1,80}?\bor\b/i,
+];
+const checkWording = (tag, where, text) => {
+  const minimum = text.match(MINIMUM);
+  if (minimum) errors.push(`${tag}: ${where} says "${minimum[0]}". Never state a minimum order quantity; say larger quantities bring the price per piece down`);
+  for (const pattern of BANNED) {
+    const found = text.match(pattern);
+    if (found) errors.push(`${tag}: ${where} uses "${found[0]}", which docs/guide-drafting.md says to remove`);
+  }
+};
+const metadataText = guide => [guide.title, guide.summary, ...(guide.takeaways ?? []),
+  ...(guide.sections ?? []).flatMap(section => [section.title, ...section.paragraphs, ...(section.points ?? [])])].join('.\n');
 
 for (const guide of guides) {
   const tag = guide.slug;
@@ -94,8 +118,12 @@ for (const guide of guides) {
     else for (const file of [photo.src, photo.src.replace('.webp', '-small.webp')]) if (!fs.existsSync(path.join(root, 'public', file))) errors.push(`${tag}: hero file public${file} is missing`);
   }
 
+  checkWording(tag, 'its metadata in content/guides.ts', metadataText(guide));
+
   if (!tsx) continue;
   const source = read(`app/guides/posts/${guide.slug}.tsx`);
+  const text = bodyText(source);
+  checkWording(tag, 'the body', text);
   const hrefs = [...source.matchAll(/href=(?:"([^"]*)"|'([^']*)'|\{\s*['"`]([^'"`]*)['"`]\s*\})/g)].map(match => match[1] ?? match[2] ?? match[3]);
   const internal = [];
   for (const href of hrefs) {
@@ -120,6 +148,18 @@ for (const guide of guides) {
 
   const linked = new Set([...(guide.products ?? []), ...internal.filter(href => href.startsWith('/products/')).map(href => href.slice('/products/'.length))]);
   if (linked.size < 2) warnings.push(`${tag}: only ${linked.size} product link(s); aim for at least 2`);
+
+  // Prices are typed into the body, so a price changed on Etsy and synced into content/products.ts would
+  // leave the guide quoting the old one. Each figure must be a current price of a piece the guide lists or
+  // links, or the total of the other figures in its sentence ("AU$220 plus AU$110, AU$330 in all").
+  const prices = new Set([...linked].flatMap(slug => products.find(product => product.slug === slug)?.sizes.map(size => size.price) ?? []));
+  const stale = new Set();
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const figures = [...sentence.matchAll(/(?:AU|A)?\$\s?(\d[\d,]*(?:\.\d{1,2})?)/g)].map(match => Number(match[1].replace(/,/g, '')));
+    const total = figures.reduce((sum, figure) => sum + figure, 0);
+    for (const figure of figures) if (!prices.has(figure) && !(figures.length >= 3 && total - figure === figure)) stale.add(figure);
+  }
+  for (const figure of stale) errors.push(`${tag}: AU$${figure} is not a current price of ${[...linked].join(', ') || 'any piece the guide lists'} in content/products.ts. Update the guide to the catalogue price`);
   const takeaways = guide.takeaways?.length ?? 0;
   if (takeaways < 3 || takeaways > 4) warnings.push(`${tag}: has ${takeaways} takeaways (aim for 3 to 4)`);
   const count = wordCount(source);
