@@ -85,21 +85,39 @@ const fileSize = (bytes: number) => bytes < 1048576 ? Math.max(1, Math.round(byt
 const plural = (count: number, word: string) => count + ' ' + word + (count === 1 ? '' : 's');
 const paragraphs = (text: string) => text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean)
   .map(part => '<p style="margin:0 0 12px">' + escape(part).replace(/\n/g, '<br>') + '</p>').join('');
-const FONT = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const FONT = "'Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif";
+const INK = '#1d211e', MUTED = '#6b665b', GOLD = '#94732f', ACCENT = '#c9a866', RULE = '#e7e2d8', PANEL = '#f6f2ea', GREEN = '#1f2b23';
+const LOGO = 'https://isculptures.com.au/brand/email-logo.png';
+// Outlook for Windows draws email with Word: padding only works on table cells, max-width and rounded corners are
+// ignored, and its dark mode recolours backgrounds and text. So the frame is one white card on a neutral page that dark
+// mode can flip as a whole, every padded box is a <td>, and clients that honour prefers-color-scheme get a dark palette.
+const DARK = '@media (prefers-color-scheme:dark){.page{background:#141614 !important}.card{background:#1f221f !important}.ink{color:#ece8df !important}'
+  + '.muted{color:#aaa497 !important}.gold{color:#d9bd80 !important}.panel{background:#2a2e2a !important}.rule{border-color:#353a34 !important}'
+  + '.soon{background:#4a3a1c !important;color:#f3dfb4 !important}.btn{background:#e6d4b1 !important}.btn a{color:#1f2b23 !important}.btn2{border-color:#e6d4b1 !important;background:transparent !important}.btn2 a,.ink a{color:#e6d4b1 !important}}';
 function shell(preheader: string, inner: string) {
-  return '<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>'
-    + '<body style="margin:0;padding:0;background:#efe9dd">'
+  return '<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>' + DARK + '</style>'
+    + '<!--[if mso]><style>table,td,p,h1,a,span{font-family:"Segoe UI",Arial,sans-serif !important}</style><![endif]--></head>'
+    + '<body class="page" style="margin:0;padding:0;background:#f1f0ec">'
     + '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + escape(preheader) + '</div>'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe9dd"><tr><td align="center" style="padding:24px 12px">'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:10px;overflow:hidden;font-family:' + FONT + ';color:#1d211e">'
-    + inner + '</table></td></tr></table></body></html>';
+    + '<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f1f0ec" style="background:#f1f0ec"><tr><td align="center" style="padding:28px 12px">'
+    + '<!--[if mso]><table role="presentation" width="640" cellpadding="0" cellspacing="0"><tr><td><![endif]-->'
+    + '<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:640px;background:#ffffff;border-top:4px solid ' + ACCENT + ';font-family:' + FONT + ';color:' + INK + '">'
+    + '<tr><td align="center" style="padding:26px 32px 4px"><a href="https://isculptures.com.au/"><img src="' + LOGO + '" width="240" height="60" alt="Impeccable Sculptures" style="display:block;width:240px;height:60px;border:0;font-size:16px;font-weight:700;color:' + INK + '"></a></td></tr>'
+    + inner + '</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>';
 }
-const section = (title: string, body: string) => '<tr><td style="padding:22px 32px 4px"><p style="margin:0 0 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a7466;font-weight:700">' + escape(title) + '</p>' + body + '</td></tr>';
-const rows = (entries: [string, string][]) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.5">'
-  + entries.map(([label, value]) => '<tr><td style="padding:6px 12px 6px 0;width:38%;color:#6b665b;vertical-align:top;border-bottom:1px solid #eee8dc">' + escape(label) + '</td><td style="padding:6px 0;vertical-align:top;border-bottom:1px solid #eee8dc">' + value + '</td></tr>').join('') + '</table>';
-const button = (href: string, label: string, primary = true) => '<a href="' + escape(href) + '" style="display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:6px;font-size:14px;font-weight:700;text-decoration:none;'
-  + (primary ? 'background:#1f2b23;color:#f4ecdc' : 'background:#ffffff;color:#1f2b23;border:1px solid #1f2b23') + '">' + escape(label) + '</a>';
-const link = (href: string, label: string) => '<a href="' + escape(href) + '" style="color:#1f2b23">' + escape(label) + '</a>';
+const label = (title: string) => '<p class="gold" style="margin:0 0 10px;font-size:11px;line-height:14px;letter-spacing:2px;text-transform:uppercase;color:' + GOLD + ';font-weight:700">' + escape(title) + '</p>';
+const section = (title: string, body: string) => '<tr><td style="padding:26px 32px 0">' + label(title) + body + '</td></tr>';
+const rows = (entries: [string, string][]) => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px">'
+  + entries.map(([name, value]) => '<tr><td class="muted rule" width="38%" valign="top" style="padding:9px 12px 9px 0;width:38%;color:' + MUTED + ';border-bottom:1px solid ' + RULE + '">' + escape(name) + '</td>'
+    + '<td class="ink rule" valign="top" style="padding:9px 0;color:' + INK + ';border-bottom:1px solid ' + RULE + '">' + value + '</td></tr>').join('') + '</table>';
+// Buttons are table cells, the only element whose padding and background Outlook keeps.
+const button = (href: string, text: string, primary = true) => '<td class="' + (primary ? 'btn' : 'btn2') + '" bgcolor="' + (primary ? GREEN : '#ffffff') + '" style="padding:12px 20px;border-radius:6px;'
+  + (primary ? 'background:' + GREEN : 'border:1px solid ' + GREEN) + '"><a href="' + escape(href) + '" style="font-size:14px;line-height:18px;font-weight:700;text-decoration:none;color:' + (primary ? '#ffffff' : GREEN) + '">' + escape(text) + '</a></td>';
+const buttons = (cells: string[]) => '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' + cells.join('<td width="10" style="width:10px"></td>') + '</tr></table>';
+const chips = (items: { text: string; soon?: boolean }[]) => '<table role="presentation" cellpadding="0" cellspacing="0"><tr>' + items.map(item => '<td class="' + (item.soon ? 'soon' : 'panel ink') + '" bgcolor="' + (item.soon ? '#fbe8c8' : PANEL) + '" style="padding:6px 12px;border-radius:14px;font-size:13px;line-height:16px;font-weight:600;white-space:nowrap;color:' + (item.soon ? '#6b4a10' : INK) + ';background:' + (item.soon ? '#fbe8c8' : PANEL) + '">' + escape(item.text) + '</td>').join('<td width="6" style="width:6px"></td>') + '</tr></table>';
+const link = (href: string, text: string) => '<a href="' + escape(href) + '" style="color:' + GREEN + ';text-decoration:underline">' + escape(text) + '</a>';
+const footer = (lines: string) => '<tr><td style="padding:30px 32px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="muted rule" style="padding:16px 0 28px;border-top:1px solid ' + RULE + ';font-size:12px;line-height:18px;color:#8a8475">' + lines + '</td></tr></table></td></tr>';
 
 /** The studio's notification: who, what and by when at the top, then the brief in their words, then only the details
  *  they actually gave. Unanswered fields are dropped; the full record stays in R2. */
@@ -141,23 +159,24 @@ export function studioEmail(record: RecordData, files: { name: string; size: num
     ['Reference ' + record.id + ' · received ' + received]
   ].filter(group => group.length).map(group => group.join('\n')).join('\n\n');
 
+  const summaryChips = [{ text: route }, ...(record.quantity ? [{ text: plural(record.quantity, 'piece') }] : []),
+    ...(record.requiredBy ? [{ text: 'Needed ' + calendarDay(record.requiredBy).replace(/ \d{4}$/, '') + (days !== null && days >= 0 ? ' · ' + countdown : ''), soon: days !== null && days <= 14 }] : [])];
   const html = shell(summary.join(' · ') + ' — ' + record.brief.slice(0, 120),
-    '<tr><td style="background:#1f2b23;padding:26px 32px;color:#f4ecdc">'
-      + '<p style="margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e6d4b1;font-weight:700">New quote request</p>'
-      + '<h1 style="margin:0 0 6px;font-size:26px;line-height:1.2;font-weight:700;color:#ffffff">' + escape(record.contact.name) + '</h1>'
-      + (record.contact.company ? '<p style="margin:0 0 10px;font-size:15px;color:#e8e1d2">' + escape(record.contact.company) + '</p>' : '')
-      + '<p style="margin:0;font-size:15px;color:#e6d4b1">' + summary.map(escape).join(' &nbsp;·&nbsp; ') + '</p></td></tr>'
-    + '<tr><td style="padding:22px 32px 0">' + button('mailto:' + record.contact.email + '?subject=' + encodeURIComponent('Your quote request — Impeccable Sculptures'), 'Reply to ' + firstName)
-      + (record.contact.phone ? button('tel:' + record.contact.phone.replace(/[^\d+]/g, ''), 'Call ' + record.contact.phone, false) : '') + '</td></tr>'
-    + section('Their brief', '<div style="font-size:16px;line-height:1.6;padding:16px 18px;background:#f7f3ea;border-left:3px solid #e6d4b1;border-radius:4px">' + paragraphs(record.brief) + '</div>')
-    + section('Contact', rows(contact.filter(([, value]) => value).map(([label, , markup]) => [label, markup])))
-    + (details.length ? section('Details', rows(details.map(([label, value]) => [label, escape(value)]))) : '')
-    + (files.length ? section('Files', files.map(file => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;border:1px solid #e3dccd;border-radius:6px"><tr>'
-        + '<td style="padding:10px 14px;font-size:14px;word-break:break-all">' + escape(file.name) + '<br><span style="color:#7a7466;font-size:13px">' + fileSize(file.size) + '</span></td>'
-        + '<td align="right" style="padding:10px 14px;white-space:nowrap"><a href="' + escape(file.url) + '" style="font-size:14px;font-weight:700;color:#1f2b23">Download</a></td></tr></table>').join('')
-        + '<p style="margin:4px 0 0;font-size:13px;color:#7a7466">Private links. They work until ' + escape(expires) + '.</p>') : '')
-    + (origin.length ? section('How they found us', rows(origin.map(([label, value]) => [label, escape(value)]))) : '')
-    + '<tr><td style="padding:22px 32px 26px;font-size:12px;line-height:1.5;color:#8a8475">Received ' + escape(received) + '<br>Reference ' + escape(record.id) + '</td></tr>');
+    '<tr><td style="padding:22px 32px 0">' + label('New quote request')
+      + '<h1 class="ink" style="margin:0;font-size:28px;line-height:34px;font-weight:700;color:' + INK + '">' + escape(record.contact.name) + '</h1>'
+      + (record.contact.company ? '<p class="muted" style="margin:4px 0 0;font-size:15px;line-height:22px;color:' + MUTED + '">' + escape(record.contact.company) + '</p>' : '')
+      + '<div style="height:14px;line-height:14px;font-size:1px">&nbsp;</div>' + chips(summaryChips) + '</td></tr>'
+    + '<tr><td style="padding:22px 32px 0">' + buttons([button('mailto:' + record.contact.email + '?subject=' + encodeURIComponent('Your quote request — Impeccable Sculptures'), 'Reply to ' + firstName),
+      ...(record.contact.phone ? [button('tel:' + record.contact.phone.replace(/[^\d+]/g, ''), 'Call ' + record.contact.phone, false)] : [])]) + '</td></tr>'
+    + section('Their brief', '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="panel ink" bgcolor="' + PANEL + '" style="padding:16px 18px 4px;background:' + PANEL + ';border-left:3px solid ' + ACCENT + ';font-size:16px;line-height:24px;color:' + INK + '">' + paragraphs(record.brief) + '</td></tr></table>')
+    + section('Contact', rows(contact.filter(([, value]) => value).map(([name, , markup]) => [name, markup])))
+    + (details.length ? section('Details', rows(details.map(([name, value]) => [name, escape(value)]))) : '')
+    + (files.length ? section('Files', files.map(file => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px"><tr>'
+        + '<td class="rule ink" style="padding:12px 14px;border:1px solid ' + RULE + ';border-right:0;font-size:14px;line-height:20px;color:' + INK + ';word-break:break-all">' + escape(file.name) + '<br><span class="muted" style="color:' + MUTED + ';font-size:13px">' + fileSize(file.size) + '</span></td>'
+        + '<td class="rule" align="right" width="110" style="padding:12px 14px;border:1px solid ' + RULE + ';border-left:0;width:110px">' + buttons([button(file.url, 'Download')]) + '</td></tr></table>').join('')
+        + '<p class="muted" style="margin:6px 0 0;font-size:13px;line-height:18px;color:' + MUTED + '">Private links. They work until ' + escape(expires) + '.</p>') : '')
+    + (origin.length ? section('How they found us', rows(origin.map(([name, value]) => [name, escape(value)]))) : '')
+    + footer('Received ' + escape(received) + '<br>Reference ' + escape(record.id) + '<br>Sent by the quote form on isculptures.com.au'));
   return { subject, text, html };
 }
 export function receiptEmail(record: RecordData) {
@@ -166,10 +185,13 @@ export function receiptEmail(record: RecordData) {
     'Sending an enquiry doesn’t confirm an order or reserve a production slot. If you need to add anything, just reply to this email.', 'Your reference: ' + record.id];
   const text = lines.join('\n\n') + '\n\nImpeccable Sculptures\ninfo@isculptures.com.au · 0437 383 684';
   const html = shell('Thanks — we’ve saved your brief and will reply soon.',
-    '<tr><td style="background:#1f2b23;padding:26px 32px"><h1 style="margin:0;font-size:22px;color:#ffffff">Thanks, we’ve got your enquiry</h1></td></tr>'
-    + '<tr><td style="padding:24px 32px 8px;font-size:16px;line-height:1.6">' + lines.slice(0, 3).map(line => '<p style="margin:0 0 14px">' + escape(line) + '</p>').join('') + '</td></tr>'
-    + '<tr><td style="padding:0 32px 26px;font-size:13px;line-height:1.6;color:#7a7466">Your reference: ' + escape(record.id) + '<br><br>Impeccable Sculptures<br>'
-    + link('mailto:info@isculptures.com.au', 'info@isculptures.com.au') + ' · ' + link('tel:+61437383684', '0437 383 684') + '</td></tr>');
+    '<tr><td style="padding:22px 32px 0">' + label('Enquiry received')
+      + '<h1 class="ink" style="margin:0 0 18px;font-size:26px;line-height:32px;font-weight:700;color:' + INK + '">Thanks, we’ve got your enquiry</h1>'
+      + lines.slice(0, 3).map(line => '<p class="ink" style="margin:0 0 14px;font-size:16px;line-height:24px;color:' + INK + '">' + escape(line) + '</p>').join('') + '</td></tr>'
+    + '<tr><td style="padding:6px 32px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="panel ink" bgcolor="' + PANEL + '" style="padding:12px 16px;background:' + PANEL + ';border-left:3px solid ' + ACCENT + ';font-size:13px;line-height:18px;color:' + INK + '">'
+      + '<span class="muted" style="color:' + MUTED + '">Your reference</span><br><strong>' + escape(record.id) + '</strong></td></tr></table></td></tr>'
+    + footer('<strong class="ink" style="color:' + INK + '">Impeccable Sculptures</strong><br>Custom and bulk 3D printing, Sydney<br>'
+      + link('mailto:info@isculptures.com.au', 'info@isculptures.com.au') + ' &nbsp;·&nbsp; ' + link('tel:+61437383684', '0437 383 684') + ' &nbsp;·&nbsp; ' + link('https://isculptures.com.au/', 'isculptures.com.au')));
   return { subject, text, html };
 }
 export async function notify(record: RecordData, env: Env, origin: string) {
