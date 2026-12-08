@@ -10,6 +10,15 @@ export const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'heic', 'heif'];
 export const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() || '';
 export const ROUTES = ['bulk', 'supply', 'design', 'file'] as const;
 export type EnquiryRoute = typeof ROUTES[number];
+/** Plain names for links: /enquiry?type=event skips the category tiles and opens the form at that
+ *  category. The route names themselves (?route=bulk, or ?type=bulk) are accepted as well. */
+export const ENQUIRY_TYPES: Record<string, EnquiryRoute> = { event: 'bulk', business: 'supply', idea: 'design', file: 'file' };
+export const routeFromParams = (params: URLSearchParams): EnquiryRoute | null => {
+  const named = (value: string | null) => value && (ROUTES as readonly string[]).includes(value) ? value as EnquiryRoute : null;
+  const type = params.get('type');
+  return named(params.get('route')) ?? (type ? ENQUIRY_TYPES[type] ?? named(type) : null);
+};
+export const typeForRoute = (route: EnquiryRoute) => Object.keys(ENQUIRY_TYPES).find(type => ENQUIRY_TYPES[type] === route) ?? route;
 export const CUSTOMER_TYPES = ['Business', 'Event planner / agency', 'Retailer / reseller', 'Parish / organisation', 'Private event', 'Other'];
 // Search ads and tagged links already show up as campaign tags; this catches the planners,
 // parishes, expos and word of mouth that leave no trace in the browser. Where a name is worth
@@ -33,6 +42,8 @@ export type Enquiry = {
   brief: string; quantity: number | null; annualQuantity: number | null; frequency: string;
   material: string; dimensions: string; finish: string; packaging: string; budget: string;
   requiredBy: string; deadlineFixed: boolean; postcode: string; destinations: string;
+  /** The day of the wedding, christening or presentation, asked for by the short form on landing pages. */
+  eventDate: string;
   notes: string; sourcePath: string; referrerHost: string; heardFrom: string; heardFromDetail: string;
   campaign: { source: string; medium: string; campaign: string };
 };
@@ -56,10 +67,15 @@ export function validateEnquiry(input: unknown): Validation {
   };
   const quantity = number('quantity', 1);
   const annualQuantity = number('annualQuantity', 1);
-  const requiredBy = clean(value.requiredBy, 10);
-  if (requiredBy && (!/^\d{4}-\d{2}-\d{2}$/.test(requiredBy) || Number.isNaN(Date.parse(requiredBy)) || new Date(requiredBy).toISOString().slice(0,10) !== requiredBy)) errors.requiredBy = 'Enter a valid delivery date.';
   // Two days of slack absorbs the gap between the visitor's timezone and the Worker's.
-  else if (requiredBy && requiredBy < new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10)) errors.requiredBy = 'Choose a delivery date that has not already passed.';
+  const date = (key: string, invalid: string, passed: string) => {
+    const day = clean(value[key], 10);
+    if (day && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)) || new Date(day).toISOString().slice(0,10) !== day)) errors[key] = invalid;
+    else if (day && day < new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10)) errors[key] = passed;
+    return day;
+  };
+  const requiredBy = date('requiredBy', 'Enter a valid delivery date.', 'Choose a delivery date that has not already passed.');
+  const eventDate = date('eventDate', 'Enter a valid date.', 'Choose a date that has not already passed.');
   if (value.consent !== true) errors.consent = 'Please acknowledge the privacy notice before sending.';
   const submissionId = clean(value.submissionId, 36);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) errors.submissionId = 'Refresh the page and try again.';
@@ -68,7 +84,7 @@ export function validateEnquiry(input: unknown): Validation {
     contact: { name, email, company: clean(contact.company, 200), phone: clean(contact.phone, 40), customerType: clean(contact.customerType, 100) },
     brief, quantity, annualQuantity, frequency: clean(value.frequency, 200), material: clean(value.material, 200),
     dimensions: clean(value.dimensions, 500), finish: clean(value.finish, 500), packaging: clean(value.packaging, 500), budget: clean(value.budget, 100),
-    requiredBy, deadlineFixed: value.deadlineFixed === true, postcode: clean(value.postcode, 100), destinations: clean(value.destinations, 500),
+    requiredBy, deadlineFixed: value.deadlineFixed === true, postcode: clean(value.postcode, 100), destinations: clean(value.destinations, 500), eventDate,
     notes: clean(value.notes, 3000), sourcePath: clean(value.sourcePath, 200), referrerHost: clean(value.referrerHost, 200),
     heardFrom: clean(value.heardFrom, 100), heardFromDetail: clean(value.heardFromDetail, 200),
     campaign: { source: clean(campaign.source, 100), medium: clean(campaign.medium, 100), campaign: clean(campaign.campaign, 100) }

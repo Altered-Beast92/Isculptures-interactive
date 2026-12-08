@@ -70,7 +70,7 @@ export default function PersonalisedWeddingBonbonniere() {
         small or low-resolution one.
       </p>
       <p>
-        Our <a href="/pages/bonbonniere-custom">bonbonniere and religious keepsakes</a> page covers custom wedding orders,
+        Our <a href="/pages/wedding-bonbonniere">wedding bonbonniere</a> page covers custom wedding orders,
         and you check and approve every name, date and the final design before we print.
       </p>
 

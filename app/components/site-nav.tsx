@@ -14,7 +14,8 @@ const groups = [
   ] },
   { id: 'events', label: 'Events', links: [
     ['Corporate gifts & event favours', 'For businesses and events', '/pages/events-custom-gifts'],
-    ['Bonbonniere & keepsakes', 'Weddings, christenings and baptisms', '/pages/bonbonniere-custom'],
+    ['Wedding bonbonniere', 'Personalised favours with your names', '/pages/wedding-bonbonniere'],
+    ['Christening & baptism bonbonniere', 'Religious keepsakes and favours', '/pages/bonbonniere-custom'],
     ['Trophies & awards', 'Corporate, sports and club presentations', '/pages/trophies-awards'],
   ] },
 ] as const;

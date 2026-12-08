@@ -127,7 +127,13 @@ export function studioEmail(record: RecordData, files: { name: string; size: num
   const days = record.requiredBy ? Math.round((Date.parse(record.requiredBy + 'T00:00:00Z') - Date.parse(sydneyDate(record.receivedAt) + 'T00:00:00Z')) / 86400000) : null;
   const countdown = days === null ? '' : days < 0 ? 'already passed' : days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days';
   const neededBy = record.requiredBy ? calendarDay(record.requiredBy) + ' (' + countdown + (record.deadlineFixed ? ', fixed deadline' : '') + ')' : record.deadlineFixed ? 'No date given, but the deadline is fixed' : '';
-  const summary = [route, record.quantity ? plural(record.quantity, 'piece') : '', record.requiredBy ? 'needed ' + calendarDay(record.requiredBy).replace(/ \d{4}$/, '') : ''].filter(Boolean);
+  // The short form on the landing pages asks for the day of the event rather than a delivery date.
+  // Records saved before the field existed have no eventDate at all.
+  const eventDays = record.eventDate ? Math.round((Date.parse(record.eventDate + 'T00:00:00Z') - Date.parse(sydneyDate(record.receivedAt) + 'T00:00:00Z')) / 86400000) : null;
+  const eventCountdown = eventDays === null ? '' : eventDays < 0 ? 'already passed' : eventDays === 0 ? 'today' : eventDays === 1 ? 'tomorrow' : 'in ' + eventDays + ' days';
+  const eventDate = record.eventDate ? calendarDay(record.eventDate) + ' (' + eventCountdown + ')' : '';
+  const summary = [route, record.quantity ? plural(record.quantity, 'piece') : '', record.requiredBy ? 'needed ' + calendarDay(record.requiredBy).replace(/ \d{4}$/, '') : '',
+    record.eventDate ? 'event ' + calendarDay(record.eventDate).replace(/ \d{4}$/, '') : ''].filter(Boolean);
   const subject = 'Quote request: ' + record.contact.name + ' · ' + summary.join(' · ') + ' · #' + record.id.slice(0, 8);
   const contact: [string, string, string][] = [
     ['Email', record.contact.email, link('mailto:' + record.contact.email, record.contact.email)],
@@ -137,13 +143,15 @@ export function studioEmail(record: RecordData, files: { name: string; size: num
   const plain = (value: string | number | null) => value === null || value === '' ? '' : String(value);
   const details: [string, string][] = ([
     ['Quantity per order', plain(record.quantity)], ['Annual quantity', plain(record.annualQuantity)], ['How often', record.frequency],
-    ['Needed by', neededBy], ['Delivery suburb or postcode', record.postcode], ['Delivery notes', record.destinations],
+    ['Event date', eventDate], ['Needed by', neededBy], ['Delivery suburb or postcode', record.postcode], ['Delivery notes', record.destinations],
     ['Size', record.dimensions], ['Finish, colour or branding', record.finish], ['Material', record.material],
     ['Packaging', record.packaging], ['Budget (AUD)', record.budget], ['Anything else', record.notes]] as [string, string][]).filter(([, value]) => value);
   const utm = [['source', record.campaign.source], ['medium', record.campaign.medium], ['campaign', record.campaign.campaign]].filter(([, value]) => value);
   const origin: [string, string][] = ([
     ['Heard about us', [record.heardFrom, record.heardFromDetail].filter(Boolean).join(' — ')],
     ['Came from', record.referrerHost.replace(/^www\./, '')],
+    // Only worth a line when the form was not the quote page's own, e.g. a landing page's short form.
+    ['Sent from', record.sourcePath && record.sourcePath !== '/enquiry' ? record.sourcePath : ''],
     ['Campaign', utm.map(([label, value]) => label + '=' + value).join(' · ')]] as [string, string][]).filter(([, value]) => value);
   const expires = files.length ? calendarDay(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)) : '';
   const received = sydneyTime(record.receivedAt) + ' Sydney time';
@@ -160,7 +168,8 @@ export function studioEmail(record: RecordData, files: { name: string; size: num
   ].filter(group => group.length).map(group => group.join('\n')).join('\n\n');
 
   const summaryChips = [{ text: route }, ...(record.quantity ? [{ text: plural(record.quantity, 'piece') }] : []),
-    ...(record.requiredBy ? [{ text: 'Needed ' + calendarDay(record.requiredBy).replace(/ \d{4}$/, '') + (days !== null && days >= 0 ? ' · ' + countdown : ''), soon: days !== null && days <= 14 }] : [])];
+    ...(record.requiredBy ? [{ text: 'Needed ' + calendarDay(record.requiredBy).replace(/ \d{4}$/, '') + (days !== null && days >= 0 ? ' · ' + countdown : ''), soon: days !== null && days <= 14 }] : []),
+    ...(record.eventDate ? [{ text: 'Event ' + calendarDay(record.eventDate).replace(/ \d{4}$/, '') + (eventDays !== null && eventDays >= 0 ? ' · ' + eventCountdown : ''), soon: eventDays !== null && eventDays <= 21 }] : [])];
   const html = shell(summary.join(' · ') + ' — ' + record.brief.slice(0, 120),
     '<tr><td style="padding:22px 32px 0">' + label('New quote request')
       + '<h1 class="ink" style="margin:0;font-size:28px;line-height:34px;font-weight:700;color:' + INK + '">' + escape(record.contact.name) + '</h1>'

@@ -37,7 +37,7 @@ const occasionGuides: Guide[] = [
     slug: 'personalised-wedding-bonbonniere', title: 'Wedding bonbonniere ideas and how many to order',
     summary: 'Six wedding bonbonniere ideas from our catalogue and gallery, with set prices, guest-count maths, timing and packing for your wedding.',
     category: 'WEDDINGS', image: 'event-favours', project: 'ribbon-finished-event-favours',
-    service: 'bonbonniere-custom', serviceLabel: 'Wedding bonbonniere', enquiryRoute: 'bulk',
+    service: 'wedding-bonbonniere', serviceLabel: 'Wedding bonbonniere', enquiryRoute: 'bulk',
     updated: '2026-12-08',
     readMinutes: 6,
     takeaways: [
