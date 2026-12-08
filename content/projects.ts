@@ -39,7 +39,7 @@ export const projects: Project[] = [
     images: [media['custom-sculptures']] },
   { slug: 'presentation-trophies', title: 'Gold presentation trophies', category: 'events',
     summary: 'Three matching gold trophies with teal banded bases, printed and finished as one set.',
-    description: 'One design printed three times over and finished the same way each time, so every piece on the presentation table belongs with the others. Wording on the base is embossed rather than engraved. For your own awards, tell us the categories, the wording for each piece and your presentation date, and we’ll quote the set.',
+    description: 'One design printed three times over and finished the same way each time, so every piece on the presentation table belongs with the others. Wording on the base is embossed, raised as part of the print. For your own awards, tell us the categories, the wording for each piece and your presentation date, and we’ll quote the set.',
     tags: ['Custom trophies', 'Matching sets', 'Awards & presentations'],
     images: [media['presentation-trophies']] },
 ];
