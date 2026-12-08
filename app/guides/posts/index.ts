@@ -9,6 +9,7 @@ import PersonalisedChristmasPlaceSettings from './personalised-christmas-place-s
 import CorporateChristmasGifts from './corporate-christmas-gifts-3d-printed';
 import WholesaleSaintStatuesIcons from './wholesale-saint-statues-icons-church-shops';
 import CustomTrophiesCorporateAwards from './custom-trophies-corporate-awards';
+import PersonalisedWeddingBonbonniere from './personalised-wedding-bonbonniere';
 
 export const guideBodies: Record<string, ComponentType> = {
   'personalised-baby-shower-keepsakes': PersonalisedBabyShowerKeepsakes,
@@ -16,4 +17,5 @@ export const guideBodies: Record<string, ComponentType> = {
   'corporate-christmas-gifts-3d-printed': CorporateChristmasGifts,
   'wholesale-saint-statues-icons-church-shops': WholesaleSaintStatuesIcons,
   'custom-trophies-corporate-awards': CustomTrophiesCorporateAwards,
+  'personalised-wedding-bonbonniere': PersonalisedWeddingBonbonniere,
 };
