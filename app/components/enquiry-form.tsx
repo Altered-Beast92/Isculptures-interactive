@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MAX_SLOTS, extensionOf, validateEnquiry, validateFiles, type EnquiryRoute } from '../../lib/enquiry';
+import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MAX_SLOTS, extensionOf, routeFromParams, validateEnquiry, validateFiles, type EnquiryRoute } from '../../lib/enquiry';
 import dynamic from 'next/dynamic';
 import RouteIcon from './route-icons';
 import PrintComplete from './print-complete';
@@ -60,12 +60,20 @@ function putFile(url: string, file: File, onProgress: (fraction: number) => void
     request.send(file);
   });
 }
+/** The short form on a landing page. The page sets the category, so there are no tiles, and it asks
+ *  only for what a first quote needs. It sends through the same handler, human check and
+ *  conversion tracking as the quote page, so an enquiry from either counts the same way. */
+export type QuickQuote = { route: EnquiryRoute; prompt: string; dateLabel: string; quantityLabel: string };
 // One page, not steps. The only things a visitor must give are what they want made, a name and
 // an email; everything else is either optional in plain sight or folded into "Add more detail".
 // The Send button is never silently disabled: pressing it always either sends or says why not.
-export default function EnquiryForm() {
-  const [route, setRoute] = useState<EnquiryRoute>('bulk');
-  const [hasSelected, setHasSelected] = useState(false);
+export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
+  const [route, setRoute] = useState<EnquiryRoute>(quick?.route ?? 'bulk');
+  const [hasSelected, setHasSelected] = useState(!!quick);
+  // The quote page loads the human check as soon as a category is picked. A landing page's form sits
+  // further down, so the check waits until the form is nearly on screen or a field is touched,
+  // rather than loading Cloudflare's script with the photo a phone is trying to show first.
+  const [armed, setArmed] = useState(!quick);
   const [heardFrom, setHeardFrom] = useState('');
   const heardDetail = HEARD_FROM.find(item => item.option === heardFrom)?.detail;
   const selectedCategory = categories.find(category => category.route === route)!;
@@ -97,8 +105,9 @@ export default function EnquiryForm() {
     submissionId.current = crypto.randomUUID();
     setToday(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
     const params = new URLSearchParams(window.location.search);
-    const requested = params.get('route');
-    if (requested === 'bulk' || requested === 'supply' || requested === 'design' || requested === 'file') { setRoute(requested); setHasSelected(true); }
+    // ?type=event (or the older ?route=bulk) skips the tiles and opens the form at that category.
+    const requested = quick ? null : routeFromParams(params);
+    if (requested) { setRoute(requested); setHasSelected(true); }
     const project = params.get('project')?.slice(0, 200);
     const briefInput = form.current?.elements.namedItem('brief');
     if (project && briefInput instanceof HTMLTextAreaElement && !briefInput.value) briefInput.value = `I'm interested in a project similar to ${project}.\n\n`;
@@ -121,7 +130,13 @@ export default function EnquiryForm() {
   // The check mounts as soon as the form shows, so most visitors have passed it long before they
   // reach Send. It sits directly above Send, where anyone Cloudflare asks to tick it will see it.
   useEffect(() => {
-    if (!config?.turnstileSiteKey || !challenge.current || !hasSelected) return;
+    if (armed || !form.current) return;
+    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) setArmed(true); }, { rootMargin: '600px 0px' });
+    observer.observe(form.current);
+    return () => observer.disconnect();
+  }, [armed]);
+  useEffect(() => {
+    if (!config?.turnstileSiteKey || !challenge.current || !hasSelected || !armed) return;
     let cancelled = false;
     const claim = async (value: string) => {
       try {
@@ -143,9 +158,10 @@ export default function EnquiryForm() {
     if (!script) { script = document.createElement('script'); script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true; script.dataset.enquiryTurnstile = 'true'; document.head.appendChild(script); }
     script.addEventListener('load', mount); mount();
     return () => { cancelled = true; script?.removeEventListener('load', mount); const api = (window as Window & { turnstile?: TurnstileAPI }).turnstile; if (widget.current !== null) api?.remove(widget.current); widget.current = null; };
-  }, [config?.turnstileSiteKey, hasSelected]);
+  }, [config?.turnstileSiteKey, hasSelected, armed]);
   useEffect(() => { if (state === 'sent') feedback.current?.focus(); }, [state]);
-  useEffect(() => { if (hasSelected) projectHeading.current?.focus(); }, [hasSelected, route]);
+  // On a landing page the form is already open when the page loads; focusing it would scroll past the photo.
+  useEffect(() => { if (hasSelected && !quick) projectHeading.current?.focus(); }, [hasSelected, route, quick]);
   const error = (key: string) => errors[key] ? <span className="field-error" id={'error-' + key}>{errors[key]}</span> : null;
   const props = (key: string) => ({ 'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? 'error-' + key : undefined });
   // A corrected field should stop looking wrong straight away, not wait for the next send.
@@ -205,7 +221,7 @@ export default function EnquiryForm() {
       contact: { name: field('name'), email: field('email'), company: field('company'), phone: field('phone'), customerType: field('customerType') },
       brief: field('brief'), quantity: field('quantity'), annualQuantity: route === 'supply' ? field('annualQuantity') : '', frequency: route === 'supply' ? field('frequency') : '',
       material: field('material'), dimensions: field('dimensions'), finish: field('finish'), packaging: field('packaging'), budget: field('budget'),
-      requiredBy: field('requiredBy'), deadlineFixed: values.get('deadlineFixed') === 'on', postcode: field('postcode'), destinations: field('destinations'),
+      requiredBy: field('requiredBy'), deadlineFixed: values.get('deadlineFixed') === 'on', postcode: field('postcode'), destinations: field('destinations'), eventDate: field('eventDate'),
       notes: field('notes'), heardFrom: field('heardFrom'), heardFromDetail: field('heardFromDetail'), ...source.current
     };
     const checked = validateEnquiry(payload);
@@ -273,7 +289,7 @@ export default function EnquiryForm() {
   if (state === 'sent') return <div ref={feedback} tabIndex={-1} className="enquiry-success" role="status"><div className="enquiry-success-text"><p className="section-tag">ENQUIRY RECEIVED</p><h2>Thanks, we’ve got your enquiry.</h2><p>Your reference is <strong>{reference}</strong></p><p>We’ll read through it and reply to the email address you gave us. Sending an enquiry doesn’t lock in an order or a production slot.</p><a className="primary" href="/">Back to home</a></div><PrintComplete/></div>;
   const hasErrors = Object.values(errors).some(Boolean);
   return <>
-    <section className="route-picker" aria-labelledby="category-heading" hidden={hasSelected}>
+    {!quick && <section className="route-picker" aria-labelledby="category-heading" hidden={hasSelected}>
       
       <h2 id="category-heading" ref={categoryHeading} tabIndex={-1}>What do you need made?</h2><p className="route-help">Pick the closest option. You can explain the rest in the form.</p>
       <div className="route-grid">{categories.map(category => <button key={category.route} type="button" className="route-tab" aria-controls="project-enquiry-form" disabled={state === 'sending'} onClick={() => { setRoute(category.route); setHasSelected(true); setErrors({}); setMessage(''); }}>
@@ -281,13 +297,28 @@ export default function EnquiryForm() {
         <span className="route-title">{category.title}</span><span className="route-description">{category.description}</span><span className="route-foot">{category.flag && <span className="route-flag">{category.flag}</span>}</span>
       </button>)}</div>
       <p className="route-footnote">You send a brief → We review it → You get a quote</p>
-    </section>
-    <form id="project-enquiry-form" hidden={!hasSelected} ref={form} className="enquiry-form staged-enquiry single-enquiry" onSubmit={send}
+    </section>}
+    <form id="project-enquiry-form" hidden={!hasSelected} ref={form} className={'enquiry-form staged-enquiry single-enquiry' + (quick ? ' quick-enquiry' : '')} onSubmit={send}
+      onFocus={quick && !armed ? () => setArmed(true) : undefined}
       onInput={event => clearError(event.target)}
       onChange={event => { clearError(event.target); if (!started.current) { started.current = true; track('enquiry_started', route); } }} noValidate>
-    <div className="enquiry-category-intro"><button className="change-category" type="button" disabled={state === 'sending'} onClick={() => { setHasSelected(false); requestAnimationFrame(() => categoryHeading.current?.focus()); }}>← Change category</button><p className="section-tag">YOUR PROJECT</p><h2 ref={projectHeading} tabIndex={-1}>{selectedCategory.title}</h2><p>{[selectedCategory.guidance, 'Only your idea, name and email are needed.'].filter(Boolean).join(' ')}</p></div>
+    {!quick && <div className="enquiry-category-intro"><button className="change-category" type="button" disabled={state === 'sending'} onClick={() => { setHasSelected(false); requestAnimationFrame(() => categoryHeading.current?.focus()); }}>← Change category</button><p className="section-tag">YOUR PROJECT</p><h2 ref={projectHeading} tabIndex={-1}>{selectedCategory.title}</h2><p>{[selectedCategory.guidance, 'Only your idea, name and email are needed.'].filter(Boolean).join(' ')}</p></div>}
     <fieldset disabled={state === 'sending'}><legend className="visually-hidden">Your enquiry</legend>
       <input type="hidden" name="route" value={route}/>
+      {quick ? <>
+        <label>What would you like made? <span>(required)</span><textarea name="brief" maxLength={5000} rows={4} {...props('brief')} placeholder={quick.prompt}/>{error('brief')}</label>
+        <div className="enquiry-grid">
+          <label>Your name <span>(required)</span><input name="name" autoComplete="name" maxLength={200} {...props('name')}/>{error('name')}</label>
+          <label>Email <span>(required)</span><input name="email" type="email" autoComplete="email" maxLength={254} {...props('email')}/>{error('email')}</label>
+        </div>
+        <div className="enquiry-grid">
+          <label>Phone <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>
+          <label>{quick.dateLabel} <span>(optional)</span><input name="eventDate" type="date" min={today || undefined} {...props('eventDate')}/>{error('eventDate')}</label>
+        </div>
+        <div className="enquiry-grid">
+          <label>{quick.quantityLabel} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" {...props('quantity')}/>{error('quantity')}</label>
+        </div>
+      </> : <>
       <label>What would you like made? <span>(required)</span><textarea name="brief" maxLength={5000} rows={5} {...props('brief')} placeholder={selectedCategory.prompt}/>{error('brief')}</label>
       <div className="enquiry-grid">
         <label>{route === 'supply' ? 'Quantity per order' : 'How many?'} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" {...props('quantity')}/>{error('quantity')}</label>
@@ -335,6 +366,7 @@ export default function EnquiryForm() {
         <label>Multiple destinations or delivery notes<input name="destinations" maxLength={500}/></label>
         <label>Anything else we should know?<textarea name="notes" rows={3} maxLength={3000} placeholder="Repeat order reference, approvals, tolerances, supplier onboarding or confidentiality requirements."/></label>
       </details>
+      </>}
     </fieldset>
     <div className="trap" aria-hidden="true"><label>Leave empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <div className="challenge-panel" hidden={!config?.turnstileSiteKey}><div ref={challenge}/></div>

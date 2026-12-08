@@ -74,6 +74,11 @@ test('rejects malformed data, invalid quantities and missing consent', () => {
   assert.equal(validateEnquiry(payload({ requiredBy: day(30) })).errors.requiredBy, undefined);
   // Two days of slack keeps a visitor ahead of, or behind, the Worker's clock from being blocked.
   assert.equal(validateEnquiry(payload({ requiredBy: day(-1) })).errors.requiredBy, undefined);
+  // The landing pages' short form asks for the event's own date, checked the same way.
+  assert.ok(validateEnquiry(payload({ eventDate: '2027-02-30' })).errors.eventDate);
+  assert.ok(validateEnquiry(payload({ eventDate: day(-30) })).errors.eventDate, 'an event date in the past is refused');
+  assert.equal(validateEnquiry(payload({ eventDate: day(90) })).data.eventDate, day(90));
+  assert.equal(validateEnquiry(payload()).data.eventDate, '', 'the full form, which has no event date, still validates');
   assert.ok(validateEnquiry(payload({ consent: false })).errors.consent);
   assert.equal(validateEnquiry(payload({ quantity: '', annualQuantity: '' })).data.quantity, null);
   assert.equal(validateEnquiry(payload({ route: 'file', quantity: 1 })).data.quantity, 1);
@@ -198,7 +203,7 @@ test('the studio email carries only answered fields and a readable campaign', as
     const sparse = responses[at].text;
     for (const label of ['Company', 'Phone', 'Enquiring as', 'Quantity per order', 'Annual quantity', 'How often', 'Material',
       'Size', 'Finish, colour or branding', 'Packaging', 'Budget (AUD)', 'Needed by', 'Delivery suburb or postcode',
-      'Delivery notes', 'Anything else', 'Heard about us', 'Campaign', 'Came from'])
+      'Delivery notes', 'Anything else', 'Heard about us', 'Campaign', 'Came from', 'Event date', 'Sent from'])
       assert.ok(!sparse.includes(label + ':'), label + ' is left out when it was not answered');
     assert.ok(!sparse.includes('\n\n\n'), 'a group that loses every line loses its separator too');
     assert.ok(!sparse.includes('DETAILS') && !sparse.includes('HOW THEY FOUND US'), 'a section with no answers is left out');
@@ -218,6 +223,15 @@ test('the studio email carries only answered fields and a readable campaign', as
     assert.ok(!complete.includes('FILES'), 'an enquiry without files carries no files heading');
     assert.ok(responses[at].html.includes('Use &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quotes&quot;') && !responses[at].html.includes('<b>bold'), 'visitor text is escaped in the HTML');
     assert.match(responses[at].subject, /^Quote request: Test Buyer · Business & repeat orders · 100 pieces · needed /, 'the subject says who, what and when');
+
+    // A landing page's short form: the event's date and the page it was sent from reach the studio.
+    const short = payload({ route: 'bulk', quantity: 120, requiredBy: '', deadlineFixed: false, eventDate: new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10), sourcePath: '/pages/wedding-bonbonniere' });
+    const { body: third } = await claim(environment, short.submissionId);
+    at = responses.length;
+    assert.equal((await handleEnquiry(submit(short, third), environment)).status, 200);
+    assert.match(responses[at].text, /Event date: \w{3}, \d{1,2} \w{3} \d{4} \(in \d+ days\)/, 'the event date is written as a day with a countdown');
+    assert.ok(responses[at].text.includes('Sent from: /pages/wedding-bonbonniere'), 'the landing page that sent it is named');
+    assert.match(responses[at].subject, / · 120 pieces · event /, 'the subject carries the event date');
   } finally { globalThis.fetch = original; }
 });
 test('administration stays authenticated', async () => {
