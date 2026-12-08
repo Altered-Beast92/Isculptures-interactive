@@ -4,8 +4,8 @@ export default function CustomTrophiesCorporateAwards() {
       <p>
         <strong>Short answer:</strong> a custom trophy or corporate award is a batch of matching pieces, 3D printed from one
         design and finished the same way, with names, categories, wording and your logo added. Send us your presentation
-        date, the winners list and your logo, and we quote the set. Wording is embossed into the piece or printed in colour.
-        We do not engrave.
+        date, the winners list and your logo, and we quote the set. Wording is embossed, raised from the surface as part of
+        the print, or printed in a contrasting colour.
       </p>
       <p>
         This guide covers who these awards suit, how to plan the order backwards from the presentation, what we need in the
@@ -74,11 +74,10 @@ export default function CustomTrophiesCorporateAwards() {
         every quote, so you see the piece with your logo and text on it before you commit.
       </p>
 
-      <h2>Embossed and colour text, not engraving</h2>
+      <h2>Embossed and colour text</h2>
       <p>
-        Engraving cuts into a finished surface. We do not do that. Lettering on our pieces is either embossed, so it stands
-        proud of the surface as part of the printed shape, or printed in a contrasting colour against the body of the piece.
-        Both are designed in before the print starts.
+        Lettering on our pieces is either embossed, so it stands proud of the surface as part of the printed shape, or
+        printed in a contrasting colour against the body of the piece. Both are designed in before the print starts.
       </p>
       <p>
         That has one practical consequence worth knowing early. Raised and coloured lettering needs room to stay readable, so

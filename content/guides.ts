@@ -73,7 +73,7 @@ export const guides: Guide[] = [
     takeaways: [
       'Work back from the day the awards must be in your hands: at least two weeks, and at least three weeks for 50 pieces or more.',
       'The winners list, categories, wording, logo and brand colours are the whole brief, and you approve every name before printing.',
-      'Wording is embossed or printed in colour, never engraved, so long names need room designed in from the start.',
+      'Wording is embossed or printed in colour, so long names need room designed in from the start.',
       'We keep the design on file, so an annual award is reordered with only the names, categories and year changed.',
     ],
     hero: { source: 'work', key: 'presentation-trophies' },
