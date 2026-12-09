@@ -56,12 +56,13 @@ export const services: Service[] = [
   highlights: ['Rose favours with your names from AU$11 each, boxed', 'Custom designs from AU$20 each', 'Minimum 10 custom pieces', 'Allow 2 weeks after design approval'],
   facts: [{ label: 'Names and wording', value: 'Embossed or printed in colour' }, { label: 'Delivery', value: 'Australia-wide from Sydney' }],
   // The wedding guide's own cover is the baptism favours, and this page shows wedding photos only.
-  guideCovers: { 'personalised-wedding-bonbonniere': { source: 'product', key: 'personalised-rose-sculpture' } },
-  hero: { source: 'product', key: 'personalised-rose-sculpture', href: '/products/personalised-rose-sculpture', caption: 'Rose favours with your names, from AU$11 each boxed', alt: 'Yellow rose favours on black bases, each base printed with a personalised name' },
+  guideCovers: { 'personalised-wedding-bonbonniere': { source: 'work', key: 'pink-gift-box' } },
+  // The yellow roses photo (personalised-rose-sculpture, yellow-rose-sculptures) is a memorial order, not a
+  // wedding: every base reads "Our Co Pilot Dr Jana Matthews". Keep it off this page.
+  hero: { source: 'work', key: 'gift-boxes', href: '/work/personalised-gift-boxes', caption: 'Heart-shaped boxes with your wording' },
   // Wedding photos only. The boxed favours with ribbon photo (event-favours) is left off: every base in it
-  // reads "Baptism of", so it sits on the christening page instead.
+  // reads "Baptism of", so it sits on the christening page instead. The heart boxes are the main photo.
   examples: [
-    { work: 'personalised-gift-boxes', summary: 'Heart-shaped boxes with ribbon and a message plaque, in your colours and wording.' },
     { product: 'st-gabriel-icon-bonbonniere', label: 'For a church wedding', summary: 'Saint Gabriel icons boxed with pale blue ribbon, with personalised lettering on each base.' },
     { work: 'personalised-boxed-keepsakes', label: 'For a church wedding', summary: 'Keepsakes in clear boxes, finished with a bow and a gold name tag.' },
   ],
