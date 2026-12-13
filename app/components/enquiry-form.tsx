@@ -4,7 +4,7 @@ import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MA
 import dynamic from 'next/dynamic';
 import RouteIcon from './route-icons';
 import PrintComplete from './print-complete';
-import { track } from '../../lib/analytics';
+import { track, trackEnquiryConversion } from '../../lib/analytics';
 const ModelPreview = dynamic(() => import('./model-preview'), { ssr: false });
 
 type Config = { available: boolean; uploads: boolean; turnstileSiteKey?: string };
@@ -268,13 +268,9 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
         refused.status = response.status;
         throw refused;
       }
-      setReference(result.id); setState('sent');
       track('enquiry_submitted', route);
-      const googleTag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
-      googleTag?.('event', 'conversion', {
-        send_to: 'AW-16848127291/0_VsCI__nL8dELuK6OE-',
-        transaction_id: result.id
-      });
+      trackEnquiryConversion(result.id, checked.data.contact);
+      setReference(result.id); setState('sent');
     } catch (problem) {
       track('enquiry_error', route);
       // A refused verification means the check has to be passed again, right above the button.
