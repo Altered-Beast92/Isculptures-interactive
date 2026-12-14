@@ -176,14 +176,22 @@ body:has(.sculpture-story) .site-footer.story-footer,.site-footer.story-footer{b
 
 .cinematic-home.sculpture-story :is(#b2b,#printing,#faq) h2{grid-row:auto;grid-column:auto;margin:0;font-size:clamp(40px,4.5vw,68px)}
 .sculpture-story .chapter-copy .studio-text-link{display:flex;width:fit-content}
-.brand-logo{display:inline-flex;flex-shrink:0;width:380px;max-width:100%;padding:0;background:transparent;line-height:0}
-.brand-logo img{display:block;width:100%;height:auto}
-.site-header .brand-logo{flex-shrink:1;min-width:0}
+.studio-brand,.footer-grid>.footer-brand>a.studio-brand{display:inline-flex;align-items:center;gap:13px;width:max-content;flex:none;margin:0;min-height:44px;color:#e9bd80;text-decoration:none}
+.studio-brand img{display:block;flex:none;width:46px;height:46px}
+.studio-brand strong{font:800 15px/1.08 var(--font-manrope),Arial,sans-serif;letter-spacing:.055em;text-transform:uppercase}
+@media(max-width:760px){
+  .studio-brand,.footer-grid>.footer-brand>a.studio-brand{gap:7px}
+  .studio-brand img{width:36px;height:36px}
+  .studio-brand strong{font-size:12px;letter-spacing:.045em}
+}
+@media(max-width:380px){
+  .studio-brand img{width:31px;height:31px}
+  .studio-brand strong{font-size:11px}
+}
 .site-header nav,body:has(.cinematic-home) .site-header nav{height:112px}
 .site-header .site-links{font-family:var(--font-manrope),Arial,sans-serif;font-size:14px;gap:20px}
-.story-footer .footer-grid>div:first-child>a.brand-logo{display:inline-flex;margin:0;width:340px}
 .project-yellow-rose-sculptures img{object-position:50% 48%}
-@media(max-width:760px){.site-header nav,body:has(.cinematic-home) .site-header nav{height:96px}.brand-logo{width:300px}.site-header nav{gap:12px}.site-header .menu-toggle{padding:9px 12px;font-size:12px;flex-shrink:0}.site-footer.story-footer>.footer-grid{grid-template-columns:minmax(0,1fr)}.site-footer.story-footer .brand-logo{width:330px}}
+@media(max-width:760px){.site-header nav,body:has(.cinematic-home) .site-header nav{height:96px}.site-header nav{gap:12px}.site-header .menu-toggle{padding:9px 12px;font-size:12px;flex-shrink:0}.site-footer.story-footer>.footer-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.cinematic-home.sculpture-story :is(#b2b,#printing,#faq) h2{font-size:clamp(37px,9vw,54px)}}
 
 @media(max-width:1180px){.site-header .site-links,body:has(.sculpture-story) .site-header .site-links{font-size:16px;gap:10px}}
@@ -307,7 +315,6 @@ body .site-header .site-links .nav-cta:hover{
 /* Footer: brand and contact beside three titled link groups, then a slim bottom bar. */
 .site-footer.story-footer>.footer-grid{display:grid;grid-template-columns:minmax(260px,1.5fr) repeat(3,minmax(150px,1fr));gap:40px clamp(28px,4vw,72px);width:100%;margin:48px 0 0;padding:40px 0 44px;border-top:1px solid #e6d4b12e;font-size:14px}
 .footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
-.site-footer.story-footer .footer-grid>.footer-brand>a.brand-logo{display:inline-flex;width:300px;max-width:100%;margin:0}
 .footer-brand>p{margin:0;max-width:300px;font-size:14px;line-height:1.7;color:#d6cebf}
 .footer-contact{list-style:none;display:grid;gap:10px;width:100%;max-width:340px;margin:4px 0 0;padding:0}
 .footer-contact li{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:baseline;gap:12px;padding-top:10px;border-top:1px solid #ffffff14}
@@ -331,7 +338,6 @@ body .site-header .site-links .nav-cta:hover{
 @media(max-width:760px){
   .site-footer.story-footer>.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;padding:32px 0}
   .footer-brand{display:flex}
-  .site-footer.story-footer .footer-grid>.footer-brand>a.brand-logo{width:260px}
   .footer-bottom{flex-direction:column;align-items:flex-start}
 }
 @media(max-width:420px){.site-footer.story-footer>.footer-grid{grid-template-columns:minmax(0,1fr)}}
