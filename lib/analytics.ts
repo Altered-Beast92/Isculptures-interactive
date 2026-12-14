@@ -1,5 +1,6 @@
 'use client';
 import { track as vercelTrack } from '@vercel/analytics';
+import { LANDING_PAGES } from './site';
 
 
 type Event = 'enquiry_started' | 'enquiry_submitted' | 'enquiry_error' | 'contact_click' | 'etsy_click';
@@ -36,13 +37,25 @@ export function trackEnquiryConversion(transactionId: string, contact?: { email?
   });
 }
 
+/** Retain the originating service when the customer chooses a file upload or longer brief.
+ * Only accept known public service slugs. Never send free-form URL parameters to analytics. */
+export function serviceSource() {
+  const path = window.location.pathname.replace(/\/$/, '');
+  const candidate = path === '/enquiry'
+    ? '/pages/' + new URLSearchParams(window.location.search).get('service')
+    : path;
+  return LANDING_PAGES.includes(candidate) ? candidate : undefined;
+}
+
 /** `detail` carries the enquiry route for enquiry events and the product slug for an
  *  etsy_click, which is what makes it possible to tell which pages send buyers. */
 export function track(event: Event, route?: string) {
-  const detail = { event, ...(route ? { enquiry_type: route } : {}) };
+  const service = serviceSource();
+  const parameters = { ...(route ? { enquiry_type: route } : {}), ...(service ? { source_service: service.slice('/pages/'.length) } : {}) };
+  const detail = { event, ...parameters };
   const target = window as GtagWindow;
   // The Google tag (production only) records these as Google Analytics events.
-  target.gtag?.('event', event, route ? { enquiry_type: route } : {});
+  target.gtag?.('event', event, parameters);
   if (event === 'contact_click' && route === 'phone') {
     target.gtag?.('event', 'conversion', {
       send_to: 'AW-16848127291/XmQECJL_nL8dELuK6OE-',
@@ -53,7 +66,7 @@ export function track(event: Event, route?: string) {
   }
   // Custom events are a paid Vercel Analytics feature; on Hobby this is a no-op and
   // page views still record, so Clarity below is what proves the funnel for now.
-  vercelTrack(event, route ? { enquiry_type: route } : undefined);
+  vercelTrack(event, parameters);
   target.clarity?.('event', event);
   window.dispatchEvent(new CustomEvent('isculptures:analytics', { detail }));
 }

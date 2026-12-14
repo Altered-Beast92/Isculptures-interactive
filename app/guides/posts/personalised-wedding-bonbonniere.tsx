@@ -1,3 +1,5 @@
+import GuideTable from '../../components/guide-table';
+
 export default function PersonalisedWeddingBonbonniere() {
   return (
     <>
@@ -79,20 +81,13 @@ export default function PersonalisedWeddingBonbonniere() {
         Both catalogue pieces are sold in sets on our Etsy shop. These are the Australian prices for ready-made sets. A
         wedding batch with your own colours, wording or a different design is quoted separately.
       </p>
-      <div className="guide-table-wrap">
-        <table>
-          <thead>
-            <tr><th>Piece</th><th>Set</th><th>Unboxed</th><th>Boxed with ribbon</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Rose sculpture, about 10cm</td><td>5</td><td>AU$30</td><td>AU$55</td></tr>
-            <tr><td>Rose sculpture, about 10cm</td><td>10</td><td>AU$60</td><td>AU$110</td></tr>
-            <tr><td>Rose sculpture, about 10cm</td><td>20</td><td>AU$120</td><td>AU$220</td></tr>
-            <tr><td>Rose sculpture, about 10cm</td><td>50</td><td>AU$300</td><td>AU$550</td></tr>
-            <tr><td>Saint Gabriel icon, 15cm</td><td>5</td><td>AU$100</td><td>AU$150</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <GuideTable columns={['Piece', 'Set', 'Unboxed', 'Boxed with ribbon']} rows={[
+        ['Rose sculpture, about 10cm', '5', 'AU$30', 'AU$55'],
+        ['Rose sculpture, about 10cm', '10', 'AU$60', 'AU$110'],
+        ['Rose sculpture, about 10cm', '20', 'AU$120', 'AU$220'],
+        ['Rose sculpture, about 10cm', '50', 'AU$300', 'AU$550'],
+        ['Saint Gabriel icon, 15cm', '5', 'AU$100', 'AU$150'],
+      ]}/>
       <p>
         For a custom batch, price depends mostly on the size of the piece and the colours you choose, then design work, the
         number of versions and packaging. Larger quantities bring the price per piece down.

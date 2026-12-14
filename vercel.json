@@ -69,7 +69,7 @@
     },
     {
       "source": "/products/wholesale",
-      "destination": "/enquiry",
+      "destination": "/pages/wholesale",
       "statusCode": 301
     },
     {

@@ -28,7 +28,7 @@ function buildRig(buffer: ArrayBuffer): PrinterRig {
   material.customProgramCacheKey = () => 'printer-surface-v1';
   return { parts, material };
 }
-function buildEnvironment(buffer: ArrayBuffer) {
+export function buildEnvironment(buffer: ArrayBuffer) {
   const header = new DataView(buffer);
   const width = header.getUint32(4, true), height = header.getUint32(8, true);
   if (header.getUint32(0, true) !== 0x31505349 || buffer.byteLength !== 12 + width * height * 8) {

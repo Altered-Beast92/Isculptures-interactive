@@ -140,8 +140,24 @@ body:has(.cinematic-home) .site-footer{margin:0 4vw 35px;padding:65px 4vw 30px;b
 .study-lede{font-size:18px;line-height:1.7;margin-bottom:25px}
 .study-intro .primary,.study-cta .primary{background:var(--sand);color:var(--sand-ink);border-radius:3px}
 .study-order-note{font-size:14px;color:#bdbfb2;max-width:440px;margin-top:18px}
-.study-body{background:var(--sand);color:var(--sand-ink);padding:30px 36px;gap:50px;border-radius:4px}
-.study-body p{margin:0}.study-meta dt{color:#65502f;margin-top:0}.study-meta dd{color:var(--sand-muted)}
+.study-body {
+  background:#201c19;
+  color:var(--studio-paper);
+  border:1px solid #e9bd8038;
+  border-radius:6px;
+  padding:clamp(24px,2.8vw,40px);
+  gap:clamp(28px,4vw,68px);
+  font:500 clamp(17px,1.28vw,19px)/1.7 var(--font-manrope),Arial,sans-serif;
+}
+.study-body p {margin:0;max-width:65ch}
+.study-body a {display:inline-block;color:var(--studio-gold);margin-top:12px;font-weight:650;text-decoration:underline;text-underline-offset:5px}
+.study-meta {border-left:1px solid #e9bd8038;padding-left:clamp(24px,3vw,46px);font:500 16px/1.65 var(--font-manrope),Arial,sans-serif}
+.study-meta dt {color:var(--studio-gold);font:500 13px/1.4 var(--font-mono),monospace;letter-spacing:.11em;text-transform:uppercase;margin:0}
+.study-meta dd {color:#e5ddd3;margin:8px 0 0}
+.study-meta dd + dt {margin-top:20px}
+@media(max-width:760px){
+  .study-meta {padding:20px 0 0;border-left:none;border-top:1px solid #e9bd8038}
+}
 .study-gallery{gap:22px;margin:35px 0;align-items:start}.study-gallery img{border-radius:4px;display:block;height:auto;background:transparent}
 .project-details{margin-top:35px}.project-details h2{font-family:var(--font-playfair),serif;font-size:36px;color:var(--sand);font-weight:500}
 /* Main services have direct destinations and the same warm type and surfaces. */

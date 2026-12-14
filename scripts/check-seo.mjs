@@ -10,6 +10,11 @@ const origin = 'https://isculptures.com.au';
 const read = file => fs.readFileSync(file, 'utf8');
 const decode = value => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&apos;/g, "'");
 const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, decode(value)]));
+const hrefs = markup => new Set([...markup.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attrs(tag).href).filter(Boolean));
+const quoteServices = [
+  '/pages/wholesale', '/pages/ongoing-supply', '/pages/custom-toy-making', '/pages/trophies-awards',
+  '/pages/events-custom-gifts', '/pages/wedding-bonbonniere', '/pages/bonbonniere-custom',
+];
 const htmlPath = pathname => path.join(root, pathname === '/' ? 'index.html' : pathname.replace(/^\//, '') + '.html');
 const sitemap = read(path.join(root, 'sitemap.xml'));
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => decode(url));
@@ -92,9 +97,34 @@ for (const url of urls) {
     });
     breadcrumbCount++;
   }
-  if (location.pathname.startsWith('/pages/') && location.pathname !== '/pages/about') {
+  if (location.pathname === '/pages/industrial') {
+    assert.ok(schemas.some(schema => schema['@type'] === 'WebPage' && schema.url === url), 'Missing industrial handoff page');
+    assert.ok(hrefs(visible).has('https://regenlabsau.com/'), 'Missing RegenLabs AU link');
+    assert.ok(!schemas.some(schema => schema['@type'] === 'Service'), 'Industrial work is not a studio service');
+  } else if (location.pathname.startsWith('/pages/') && location.pathname !== '/pages/about') {
     assert.ok(schemas.some(schema => schema['@type'] === 'Service' && schema.url === url), `Missing service schema: ${url}`);
+    if (quoteServices.includes(location.pathname) || visible.includes('id="quote"')) {
+      // Footer links and links in the page body cannot stand in for the menu.
+      const header = visible.match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1] ?? '';
+      const menu = hrefs(header);
+      for (const href of [...quoteServices, '#quote']) assert.ok(menu.has(href), `Header missing ${href}: ${url}`);
+      const home = [...header.matchAll(/(<a\b[^>]*>)(.*?)<\/a>/gs)].find(([, tag]) => attrs(tag).href === '/');
+      assert.match(home?.[2] ?? '', /<img\b[^>]*\ssrc="[^"]+"/, `Missing linked header logo: ${url}`);
+      const toggle = [...header.matchAll(/<button\b[^>]*>/g)].map(([tag]) => attrs(tag)).find(button => button['aria-controls'] === 'studio-links');
+      assert.ok(toggle?.['aria-expanded'] === 'false' && header.includes('id="studio-links"'), `Missing mobile menu toggle or target: ${url}`);
+    }
     serviceCount++;
+  }
+  if (location.pathname === '/pages/wholesale' || location.pathname === '/services') {
+    const main = visible.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+    assert.ok(main, `Missing main content: ${url}`);
+    const destinations = hrefs(main);
+    for (const href of destinations) assert.notEqual(new URL(href, url).pathname, '/pages/industrial', `Industrial service listed on ${url}`);
+    if (location.pathname === '/pages/wholesale') {
+      for (const href of [...quoteServices, '/products', '/work']) {
+        if (href !== location.pathname) assert.ok(destinations.has(href), `Wholesale content missing direct link to ${href}`);
+      }
+    }
   }
   if (location.pathname === '/') {
     assert.ok(schemas.some(schema => schema['@type'] === 'WebSite'), 'Missing website name schema');

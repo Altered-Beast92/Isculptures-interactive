@@ -1,3 +1,5 @@
+import GuideTable from '../../components/guide-table';
+
 export default function WholesaleSaintStatuesIcons() {
   return (
     <>
@@ -46,44 +48,13 @@ export default function WholesaleSaintStatuesIcons() {
         back from the day you need the pieces on the shelf, not from the feast itself, and allow time to unpack and price them.
         These dates are from church sources as of November 2026:
       </p>
-      <div className="guide-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Saint</th>
-              <th>Tradition</th>
-              <th>Feast</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Saint Charbel</td>
-              <td>Maronite Catholic</td>
-              <td>Third Sunday of July</td>
-            </tr>
-            <tr>
-              <td>Saint Charbel</td>
-              <td>Roman (Latin) Catholic</td>
-              <td>24 July</td>
-            </tr>
-            <tr>
-              <td>Saints Michael, Gabriel and Raphael, archangels</td>
-              <td>Roman Catholic</td>
-              <td>29 September</td>
-            </tr>
-            <tr>
-              <td>Synaxis of the Archangel Michael</td>
-              <td>Orthodox</td>
-              <td>8 November (21 November on the Old Calendar)</td>
-            </tr>
-            <tr>
-              <td>Saint Joseph, spouse of the Blessed Virgin Mary</td>
-              <td>Roman Catholic</td>
-              <td>19 March</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <GuideTable columns={['Saint', 'Tradition', 'Feast']} rows={[
+        ['Saint Charbel', 'Maronite Catholic', 'Third Sunday of July'],
+        ['Saint Charbel', 'Roman (Latin) Catholic', '24 July'],
+        ['Saints Michael, Gabriel and Raphael, archangels', 'Roman Catholic', '29 September'],
+        ['Synaxis of the Archangel Michael', 'Orthodox', '8 November (21 November on the Old Calendar)'],
+        ['Saint Joseph, spouse of the Blessed Virgin Mary', 'Roman Catholic', '19 March'],
+      ]}/>
       <p>
         The Maronite and Latin dates for Saint Charbel differ, so a shop with a Lebanese Maronite community and a shop near a
         Latin-rite parish may need the same statue on different days. The same goes for Saint Michael: Catholic customers

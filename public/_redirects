@@ -9,7 +9,7 @@
 
 # --- Bulk, events and wholesale: the pages that match the new positioning ---
 /pages/events-custom         /pages/events-custom-gifts    301
-/products/wholesale          /enquiry   301
+/products/wholesale          /pages/wholesale              301
 /products/bonbonniere-gifts  /pages/events-custom-gifts    301
 /products/bonbonnieres-gifts /pages/events-custom-gifts    301
 

@@ -45,7 +45,7 @@ export const guidesByUpdated = () => [...guides].sort((a, b) => guideUpdated(b).
 
 /** The services under each menu in app/components/site-nav.tsx: bulk and trade, then events. */
 const SERVICE_GROUPS = [
-  ['wholesale', 'ongoing-supply', 'industrial'],
+  ['wholesale', 'ongoing-supply'],
   ['events-custom-gifts', 'wedding-bonbonniere', 'bonbonniere-custom', 'trophies-awards'],
 ];
 const sameGroup = (a: string, b: string) => SERVICE_GROUPS.some(group => group.includes(a) && group.includes(b));

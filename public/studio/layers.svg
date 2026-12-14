@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 980 850" fill="none">
+  <defs>
+    <linearGradient id="metal" x1=".05" y1=".2" x2=".95" y2=".85">
+      <stop stop-color="#ffad63" stop-opacity=".15"/>
+      <stop offset=".24" stop-color="#ffce87" stop-opacity=".63"/>
+      <stop offset=".52" stop-color="#ff8650" stop-opacity=".34"/>
+      <stop offset=".78" stop-color="#ffd796" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ff9351" stop-opacity=".15"/>
+    </linearGradient>
+    <path id="line" d="M55 452C80 322 339 374 370 174S641 -42 759 119S976 235 907 484S534 845 443 678S24 613 55 452Z"/>
+    <g id="stack">
+      <use xlink:href="#line"/>
+      <use xlink:href="#line" transform="rotate(1 490 425) translate(5.9 5.1) scale(.988)"/>
+      <use xlink:href="#line" transform="rotate(2 490 425) translate(11.7 10.2) scale(.976)"/>
+      <use xlink:href="#line" transform="rotate(3 490 425) translate(17.6 15.3) scale(.964)"/>
+      <use xlink:href="#line" transform="rotate(4 490 425) translate(23 20) scale(.953)"/>
+    </g>
+    <g id="contours">
+      <use xlink:href="#stack"/>
+      <use xlink:href="#stack" transform="rotate(5 490 425) translate(28.9 25.1) scale(.941)"/>
+      <use xlink:href="#stack" transform="rotate(10 490 425) translate(55.9 48.5) scale(.886)"/>
+      <use xlink:href="#stack" transform="rotate(15 490 425) translate(81 70.4) scale(.835)"/>
+    </g>
+  </defs>
+  <g stroke="url(#metal)" stroke-width="1.2">
+    <use xlink:href="#contours"/>
+    <use xlink:href="#contours" transform="rotate(20 490 425) translate(105 91) scale(.786)" stroke-width="1.5"/>
+    <use xlink:href="#contours" transform="rotate(40 490 425) translate(187.5 162.5) scale(.617)" stroke-width="1.8"/>
+  </g>
+</svg>

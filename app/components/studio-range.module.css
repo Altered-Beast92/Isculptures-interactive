@@ -1,0 +1,49 @@
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(16px,1.8vw,32px);
+  margin-top:clamp(28px,3vw,52px);
+}
+.grid > a {
+  display:flex;
+  flex-direction:column;
+  color:#fff6ec;
+  background:linear-gradient(115deg,#2a221c,#1c1916) #211b16;
+  border-radius:6px;
+  overflow:hidden;
+  box-shadow:inset 0 0 0 1px #d8b18440,0 8px 20px #21140b0a;
+  transition:transform .3s,box-shadow .3s;
+}
+.grid > a:is(:hover,:focus-visible) {
+  transform:translateY(-4px);
+  box-shadow:inset 0 0 0 1px #e8b47d99,0 14px 30px #190e0333;
+  text-decoration:none;
+}
+.photo {position:relative;overflow:hidden;aspect-ratio:1.18;background:#241d17}
+.photo img {width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s cubic-bezier(.2,.65,.25,1)}
+.photo img[src*="personalised-christmas-tree"] {object-position:50% 36%}
+.photo span {position:absolute;bottom:12px;left:12px;color:#fff9f3;background:#15110ee6;padding:4px 9px;border-radius:3px;font-size:11px;letter-spacing:.03em}
+.caption {padding:clamp(18px,1.7vw,32px)}
+.grid .caption h3 {
+  display:flex;align-items:start;justify-content:space-between;gap:10px;
+  color:#fff7ea;font:520 clamp(24px,2vw,35px)/1.15 var(--font-playfair),serif;
+  letter-spacing:-.03em;margin:0;text-wrap:pretty;
+}
+.caption h3 span {color:var(--studio-gold);font:22px/1.35 Arial,sans-serif;transition:transform .28s}
+.grid .caption p {font-size:clamp(14px,1.04vw,17px);line-height:1.6;color:#d6cec3;margin:11px 0 0;max-width:44ch}
+.grid a:is(:hover,:focus-visible) img {transform:scale(1.045)}
+.grid a:is(:hover,:focus-visible) h3 span {transform:translate(2px,-2px);color:var(--studio-accent)}
+@media(max-width:900px){.grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .grid {grid-template-columns:1fr;gap:14px}
+  .grid > a {display:grid;grid-template-columns:31% minmax(0,1fr);align-items:center}
+  .photo {aspect-ratio:1;border-radius:3px;margin-left:10px}
+  .photo span {bottom:0;left:0;width:100%;font-size:10px;text-align:center;padding:3px 0}
+  .grid .caption h3 {font:730 17px/1.3 var(--font-manrope),sans-serif;gap:4px}
+  .grid .caption p {font-size:14px;margin-top:6px;line-height:1.5}
+  .caption {padding:16px 14px}
+  .caption h3 span {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .grid > a,.grid a:is(:hover,:focus-visible),.grid a:is(:hover,:focus-visible) :is(img,h3 span) {transition:none;transform:none}
+}

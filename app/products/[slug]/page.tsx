@@ -1,3 +1,4 @@
+import SculptureStudy from '../../components/sculpture-study';
 import { notFound } from 'next/navigation';
 import { products, getProduct, etsyUrl, etsyListingUrl, priceRange, aud } from '../../../content/products';
 import { testimonials } from '../../../content/testimonials';
@@ -6,6 +7,7 @@ import media from '../../../content/product-media.json';
 import { CONTACT, SITE_URL, pageMetadata } from '../../../lib/site';
 import { reviewSchema, productRating } from '../../../lib/reviews';
 import Breadcrumbs from '../../components/breadcrumbs';
+import PhotoGallery, { GalleryPhoto } from '../../components/photo-gallery';
 import { productDetails } from '../../../content/product-details';
 import { guides } from '../../../content/guides';
 
@@ -65,7 +67,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ...(rating ? { aggregateRating: rating, review: reviews.map(reviewSchema) } : {}),
   };
 
-  return <main id="main-content" className="document-page product-page"><article>
+  return <main id="main-content" className="document-page product-page">
+    <PhotoGallery title={product.title} photos={photos}><article>
     <Breadcrumbs items={[{ name: 'Products', path: '/products' }, { name: product.title, path: '/products/' + slug }]}/>
 
     <header className="service-hero">
@@ -88,9 +91,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <p className="product-note">Printed to order in our Sydney studio and delivered Australia-wide.</p>
       </div>
       <figure className="product-hero-image">
-        <img src={photos[0].src} srcSet={`${photos[0].src.replace('.webp', '-small.webp')} ${photos[0].smallWidth}w, ${photos[0].src} ${photos[0].width}w`} sizes="(max-width: 700px) 88vw, 40vw" alt={photos[0].alt} width={photos[0].width} height={photos[0].height}/>
+        <GalleryPhoto index={0} sizes="(max-width: 900px) 88vw, (max-width: 1380px) 37vw, 475px"/>
       </figure>
     </header>
+
+    {slug === 'saint-michael-statue' && <SculptureStudy/>}
 
     {about && <section className="product-about">
       <h2>About this piece</h2>
@@ -126,7 +131,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
     {photos.length > 1 && <section className="product-gallery">
       <h2>More photographs</h2>
-      <div className="product-gallery-grid">{photos.slice(1).map(photo => <img key={photo.src} src={photo.src} srcSet={`${photo.src.replace('.webp', '-small.webp')} ${photo.smallWidth}w, ${photo.src} ${photo.width}w`} sizes="(max-width: 700px) 88vw, 44vw" alt={photo.alt} width={photo.width} height={photo.height} loading="lazy"/>)}</div>
+      <div className="product-gallery-grid">{photos.slice(1).map((photo, i) =>
+        <GalleryPhoto key={photo.src} index={i + 1} sizes="(max-width: 730px) 88vw, (max-width: 1100px) 44vw, 402px"/>
+      )}</div>
     </section>}
 
     {reviews.length > 0 && <section className="product-reviews">
@@ -147,5 +154,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </div>
     </section>
 
-  </article><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}/></main>;
+  </article></PhotoGallery>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}/></main>;
 }

@@ -15,10 +15,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // The homepage ("From the blog") and /guides list the newest posts, so they change whenever a guide does.
   const newestGuide = guideUpdated(guidesByUpdated()[0]);
   return [
-    stamp('/', latest(CONTENT_DATES.site.updated, newestGuide)),
-    stamp('/enquiry', CONTENT_DATES.site.updated),
-    stamp('/work', CONTENT_DATES.projects.updated),
-    stamp('/services', CONTENT_DATES.services.updated),
+    stamp('/', latest(CONTENT_DATES.home.updated, newestGuide)),
+    stamp('/enquiry', CONTENT_DATES.enquiry.updated),
+    stamp('/work', latest(...projects.map(item => item.updated ?? CONTENT_DATES.projects.updated))),
+    stamp('/services', latest(...services.map(item => item.updated ?? CONTENT_DATES.services.updated))),
+    stamp('/pages/industrial', '2026-12-14'),
     stamp('/guides', latest(CONTENT_DATES.guides.updated, newestGuide)),
     stamp('/products', CONTENT_DATES.site.updated),
     ...guides.map(item => stamp('/guides/' + item.slug, guideUpdated(item))),

@@ -1,3 +1,5 @@
+import GuideTable from '../../components/guide-table';
+
 export default function PersonalisedBabyShowerKeepsakes() {
   return (
     <>
@@ -39,17 +41,10 @@ export default function PersonalisedBabyShowerKeepsakes() {
         box or a snoubar bag. Some families who hold a baby shower also mark the first tooth with a celebration of its own,
         and the tag is made for that day rather than the shower.
       </p>
-      <div className="guide-table-wrap">
-        <table>
-          <thead>
-            <tr><th>Piece</th><th>Personalisation</th><th>Colours</th><th>Etsy price, as of November 2026</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Rose sculpture</td><td>A name or short line on the base</td><td>Yellow, red, white, pink, gold or purple rose</td><td>AU$60 for a set of 10 unboxed, AU$110 for 10 boxed</td></tr>
-            <tr><td>First tooth favour tag</td><td>An optional name</td><td>White, beige, pink, blue, purple or gold</td><td>AU$40 for a set of 10</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <GuideTable columns={['Piece', 'Personalisation', 'Colours', 'Etsy price, as of November 2026']} rows={[
+        ['Rose sculpture', 'A name or short line on the base', 'Yellow, red, white, pink, gold or purple rose', 'AU$60 for a set of 10 unboxed, AU$110 for 10 boxed'],
+        ['First tooth favour tag', 'An optional name', 'White, beige, pink, blue, purple or gold', 'AU$40 for a set of 10'],
+      ]}/>
       <p>
         Both pieces come in larger sets on our Etsy shop. As of November 2026, the rose is AU$120 for 20 unboxed or AU$220
         for 20 boxed, and AU$300 for 50 unboxed or AU$550 for 50 boxed. The tag is AU$80 for a set of 20 and AU$200 for a set of

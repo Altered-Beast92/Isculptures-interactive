@@ -3,40 +3,45 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { track } from '../../lib/analytics';
 import BrandLogo from './brand-logo';
-import { etsyShopLink } from '../../lib/site';
-// Six service pages fold into two short lists, so the whole menu fits on a laptop
-// screen instead of collapsing to a button below 1400px.
+import { CONTACT, LANDING_PAGES } from '../../lib/site';
+
 const groups = [
-  { id: 'bulk', label: 'Bulk & trade', links: [
-    ['Wholesale & bulk orders', 'Batches for shops and businesses', '/pages/wholesale'],
-    ['Repeat orders & ongoing supply', 'Reorders and yearly supply', '/pages/ongoing-supply'],
-    ['Parts & prototypes', 'Send an STL, OBJ or 3MF', '/pages/industrial'],
+  { id: 'bulk', label: 'Bulk & wholesale', links: [
+    ['Wholesale & bulk orders', 'Custom batches for businesses and shops', '/pages/wholesale'],
+    ['B2B contract production', 'Repeat orders and ongoing supply', '/pages/ongoing-supply'],
   ] },
-  { id: 'events', label: 'Events', links: [
-    ['Corporate gifts & event favours', 'For businesses and events', '/pages/events-custom-gifts'],
-    ['Wedding bonbonniere', 'Personalised favours with your names', '/pages/wedding-bonbonniere'],
-    ['Christening & baptism bonbonniere', 'Religious keepsakes and favours', '/pages/bonbonniere-custom'],
-    ['Trophies & awards', 'Corporate, sports and club presentations', '/pages/trophies-awards'],
+  { id: 'corporate', label: 'Corporate', links: [
+    ['Awards & trophies', 'Names, logos and presentation sets', '/pages/trophies-awards'],
+    ['Corporate gifts', 'Branded gifts and event merchandise', '/pages/events-custom-gifts'],
+  ] },
+  { id: 'events', label: 'Weddings & events', links: [
+    ['Wedding bonbonniere', 'Personalised favours for your guests', '/pages/wedding-bonbonniere'],
+    ['Christenings & baptisms', 'Boxed keepsakes and guest favours', '/pages/bonbonniere-custom'],
   ] },
 ] as const;
+
 export default function SiteNav() {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  // A pointer crossing the 16px gap between a toggle and its panel leaves the group for a
-  // moment, so closing on hover-out waits long enough to survive the trip.
-  const hoverClose = useRef<number | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const cancelClose = () => { if (hoverClose.current !== null) { clearTimeout(hoverClose.current); hoverClose.current = null; } };
-  useEffect(() => cancelClose, []);
+  const landing = LANDING_PAGES.includes(pathname);
   useEffect(() => { setOpen(false); setOpenGroup(null); }, [pathname]);
   useEffect(() => {
-    if (!openGroup) return;
-    const outside = (event: PointerEvent) => { if (!(event.target instanceof Node && links.current?.contains(event.target))) setOpenGroup(null); };
+    if (!openGroup && !open) return;
+    const outside = (event: Event) => {
+      if (!(event.target instanceof Node) || links.current?.contains(event.target) || toggle.current?.contains(event.target)) return;
+      setOpen(false);
+      setOpenGroup(null);
+    };
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [openGroup]);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [openGroup, open]);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     try {
@@ -69,32 +74,34 @@ export default function SiteNav() {
     return () => window.removeEventListener('hashchange', legacy);
   }, []);
   const closeGroup = (id: string) => { setOpenGroup(null); document.getElementById('nav-toggle-' + id)?.focus(); };
-  return <header className="site-header"><nav aria-label="Main navigation" onKeyDown={event => {
-    if (event.key !== 'Escape') return;
-    if (openGroup) closeGroup(openGroup);
-    else if (open) { setOpen(false); toggle.current?.focus(); }
-  }}>
-    <BrandLogo/>
-    <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>{open ? 'Close menu' : 'Menu'}</button>
-    <div ref={links} className={'site-links' + (open ? ' is-open' : '')} id="site-links">
-      {/* On a laptop each group is a button that opens a short list. In the phone menu the
-          button is hidden and the list shows under a plain label instead. */}
-      {groups.map(group => {
-        const current = group.links.some(([, , href]) => pathname === href);
-        return <div className="nav-group" key={group.id}
-          onPointerEnter={event => { if (event.pointerType === 'mouse') { cancelClose(); setOpenGroup(group.id); } }}
-          onPointerLeave={event => { if (event.pointerType === 'mouse') { cancelClose(); hoverClose.current = window.setTimeout(() => setOpenGroup(null), 180); } }}>
-          <button type="button" id={'nav-toggle-' + group.id} className="nav-group-toggle" aria-expanded={openGroup === group.id} aria-controls={'nav-group-' + group.id} data-current={current || undefined} onClick={() => setOpenGroup(openGroup === group.id ? null : group.id)}>{group.label} <span aria-hidden="true">▾</span></button>
-          <div className={'nav-group-panel' + (openGroup === group.id ? ' is-open' : '')} id={'nav-group-' + group.id}>
-            <p className="nav-group-label">{group.label}</p>
-            {group.links.map(([label, note, href]) => <a key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}<small>{note}</small></a>)}
+  return <header className="studio-header">
+    <nav aria-label="Main navigation" onKeyDown={event => {
+      if (event.key !== 'Escape') return;
+      if (openGroup) closeGroup(openGroup);
+      else if (open) { setOpen(false); toggle.current?.focus(); }
+    }}>
+      <BrandLogo/>
+      <button ref={toggle} className="studio-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="studio-links" onClick={() => {setOpen(!open);setOpenGroup(null);}}><span/><span className="toggle-label">{open ? 'Close' : 'Menu'}</span></button>
+      <div className="studio-links" ref={links} data-open={open} id="studio-links">
+        {groups.map(group => <div className="studio-group" data-current={group.links.some(([, , href]) => href === pathname)} key={group.id} onBlur={event => {
+          if (!open && openGroup === group.id && !event.currentTarget.contains(event.relatedTarget)) setOpenGroup(null);
+        }}>
+          <button type="button" id={'nav-toggle-' + group.id} aria-expanded={openGroup === group.id} aria-controls={'studio-' + group.id} onClick={() => setOpenGroup(openGroup === group.id ? null : group.id)}>{group.label}</button>
+          <div id={'studio-' + group.id} hidden={openGroup !== group.id}>
+            {group.links.map(([label,note,href])=><a href={href} key={href} aria-current={pathname === href ? 'page' : undefined}>{label}<small>{note}</small></a>)}
           </div>
-        </div>;
-      })}
-      <a href="/products" aria-current={pathname.startsWith('/products') ? 'page' : undefined}>Statues &amp; icons</a>
-      <a href={etsyShopLink('header')} target="_blank" rel="noopener">Shop<span className="visually-hidden"> on Etsy (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
-      <a href="/work" aria-current={pathname.startsWith('/work') ? 'page' : undefined}>Our work</a><a href="/guides" aria-current={pathname.startsWith('/guides') ? 'page' : undefined}>Blog</a>
-      <a href="/enquiry" className="nav-cta">Get a quote ↗</a>
-    </div>
-  </nav></header>;
+        </div>)}
+        <a href="/pages/custom-toy-making" aria-current={pathname === '/pages/custom-toy-making' ? 'page' : undefined}>Toys &amp; collectibles</a>
+        <a href="/products" aria-current={pathname === '/products' ? 'page' : undefined}>Statues &amp; icons</a>
+        <a href="/work" aria-current={pathname === '/work' ? 'page' : undefined}>Our work</a>
+        <a className="studio-mobile-link" href="/guides">Guides</a>
+        <a className="studio-mobile-link" href="/services">All services</a>
+      </div>
+      <a className="studio-phone" href={'tel:' + CONTACT.tel} aria-label={'Call ' + CONTACT.phone}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h4l2 5-2 3q2 4 6 6l3-2 5 2v4C11 23 1 13 3 3Z" stroke="currentColor" fill="none" strokeLinejoin="round" strokeWidth="1.7"/></svg>
+        <span>{CONTACT.phone}</span>
+      </a>
+      {pathname !== '/enquiry' && <a className="studio-action" href={landing ? '#quote' : '/enquiry'}>Get a quote <span aria-hidden="true">{landing ? '↓' : '↗'}</span></a>}
+    </nav>
+  </header>;
 }

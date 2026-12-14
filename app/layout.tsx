@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import './studio.css';
 import './subpages.css';
+import './occasion-site.css';
 import SiteNav from './components/site-nav';
 import SiteFooter from './components/site-footer';
 import MobileCta from './components/mobile-cta';
@@ -10,8 +11,8 @@ import SiteAnalytics from './components/site-analytics';
 import { INDEXABLE, CONTACT, SITE_URL, pageMetadata, businessSchema } from '../lib/site';
 const manrope = localFont({ src: '../public/fonts/manrope-latin.woff2', weight: '200 800', variable: '--font-manrope', display: 'swap' });
 const playfair = localFont({ src: [
-  { path: '../public/fonts/playfair-display-latin.woff2', weight: '500 600', style: 'normal' },
-  { path: '../public/fonts/playfair-display-italic-latin.woff2', weight: '500 600', style: 'italic' },
+  { path: '../public/fonts/playfair-display-latin.woff2', weight: '400 900', style: 'normal' },
+  { path: '../public/fonts/playfair-display-italic-latin.woff2', weight: '400 900', style: 'italic' },
 ], variable: '--font-playfair', display: 'swap', preload: false });
 const mono = localFont({ src: [
   { path: '../public/fonts/dm-mono-regular-latin.woff2', weight: '400', style: 'normal' },
@@ -20,7 +21,7 @@ const mono = localFont({ src: [
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  ...pageMetadata('Custom & bulk 3D printing in Sydney', 'Sydney 3D printing studio making personalised favours, keepsakes, corporate gifts and custom parts. Bulk orders welcome, delivered Australia-wide.', '/'),
+  ...pageMetadata('Custom & bulk 3D printing in Sydney', 'Sydney 3D printing for wholesale orders, designer toys, corporate gifts, awards and wedding favours. Get a quote for a batch or repeat supply across Australia.', '/'),
   authors: [{ name: CONTACT.name, url: SITE_URL }],
   publisher: CONTACT.name,
   robots: { index: INDEXABLE, follow: INDEXABLE },

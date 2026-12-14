@@ -6,8 +6,8 @@ import { testimonials } from '../../../content/testimonials';
 import { SOURCE_LABELS } from '../../../content/types';
 import workMedia from '../../../content/work-media.json';
 import productMedia from '../../../content/product-media.json';
-import { CONTACT, SITE_URL, pageMetadata } from '../../../lib/site';
-import { typeForRoute, type EnquiryRoute } from '../../../lib/enquiry';
+import { CONTACT, GBP_URL, SITE_URL, pageMetadata } from '../../../lib/site';
+import type { EnquiryRoute } from '../../../lib/enquiry';
 import { reviewedBusiness } from '../../../lib/reviews';
 import Breadcrumbs from '../../components/breadcrumbs';
 import WorkGrid from '../../components/work-grid';
@@ -15,12 +15,55 @@ import ExampleGrid from '../../components/example-grid';
 import GuideGrid from '../../components/guide-grid';
 import MockupNote from '../../components/mockup-note';
 import EnquiryForm from '../../components/enquiry-form';
-import PhoneFold from '../../components/phone-fold';
+import StudioRange from '../../components/studio-range';
+import BatchPreview from '../../components/batch-preview';
+import OrderHighlights from './order-highlights';
+import styles from './landing.module.css';
+
 export const dynamicParams = false;
 export function generateStaticParams() { return services.map(({ slug }) => ({ slug })); }
+
+const renders: Record<string, string> = {
+  'trophies-awards': 'Three gold presentation trophies with green and gold bases',
+  'custom-toy-making': 'Three designer astronaut collectibles in ivory, orange and teal',
+  wholesale: 'Colourful geometric knot sculptures on individual display bases',
+  'ongoing-supply': 'A batch of matching fluted desk pieces in ivory and gold',
+  'events-custom-gifts': 'Matching dark presentation boxes with a gold-rimmed ARC Forum logo disc',
+};
+
+const relatedServices: Record<string, string[]> = {
+  'ongoing-supply': ['wholesale', 'custom-toy-making', 'events-custom-gifts'],
+  'custom-toy-making': ['wholesale', 'ongoing-supply', 'events-custom-gifts'],
+  'events-custom-gifts': ['trophies-awards', 'wholesale', 'custom-toy-making'],
+  'trophies-awards': ['events-custom-gifts', 'ongoing-supply', 'wholesale'],
+  'wedding-bonbonniere': ['bonbonniere-custom'],
+  'bonbonniere-custom': ['wedding-bonbonniere'],
+};
+
+function servicePhoto(service: (typeof services)[number]) {
+  const { slug, hero } = service;
+  if (renders[slug]) return {
+    src: '/studio/' + slug + '.webp', width: 1440, height: 1080,
+    smallSrc: '/studio/' + slug + '-small.webp', smallWidth: 720,
+    alt: (slug === 'trophies-awards' ? 'AI studio visualisation. ' : 'Studio render. ') + renders[slug],
+  };
+  return hero && heroPhoto(hero);
+}
+
+function serviceHeading(heading: string) {
+  const split = heading.search(/ (?:3D printing|bonbonniere)$/);
+  const emphasis = split > 0 ? split : heading.lastIndexOf(' & ');
+  return emphasis > 0 ? <>{heading.slice(0, emphasis)} <em>{heading.slice(emphasis + 1)}</em></> : heading;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params; const service = services.find(item => item.slug === slug);
-  return service ? pageMetadata(service.title, service.description, '/pages/' + slug) : {};
+  if (!service) return {};
+  const meta = pageMetadata(service.title, service.description, '/pages/' + slug);
+  const photo = servicePhoto(service);
+  if (!photo) return meta;
+  const images = [{ url: SITE_URL + photo.src, width: photo.width, height: photo.height, alt: photo.alt }];
+  return { ...meta, openGraph: { ...meta.openGraph, images }, twitter: { ...meta.twitter, images } };
 }
 type RawPhoto = { src: string; alt: string; width: number; height: number; smallWidth: number };
 /** The landing hero's photo, from the same media files as the work and product pages. Throws on a bad key. */
@@ -33,59 +76,192 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params; const service = services.find(item => item.slug === slug);
   if (!service) notFound();
   const about = slug === 'about';
-  // The pages Google Ads sends visitors to: the photo comes straight after the heading and a short quote
-  // form follows the examples, so a phone shows the piece and a way to ask about it without a long scroll.
-  const landing = !!service.quote;
   const heading = service.heading ?? service.title;
   const route = (service.route ?? 'bulk') as EnquiryRoute;
-  const enquiry = '/enquiry' + (landing ? '?type=' + typeForRoute(route) : service.route ? '?route=' + service.route : '');
+  const enquiry = '/enquiry' + (service.route ? '?route=' + service.route : '');
   // Content lists slugs and ids in display order, so keep that order rather than the source arrays'.
   const work = (service.work ?? []).flatMap(item => projects.filter(project => project.slug === item));
   const reviews = (service.reviews ?? []).flatMap(item => testimonials.filter(review => review.id === item));
   const related = guides.filter(guide => guide.service === slug);
-  const photo = service.hero && heroPhoto(service.hero);
-  const covers = Object.fromEntries(Object.entries(service.guideCovers ?? {}).map(([guide, cover]) => [guide, heroPhoto(cover)]));
+  const photo = servicePhoto(service);
   const schema = {
     '@context': 'https://schema.org',
     '@type': about ? 'AboutPage' : 'Service',
     '@id': SITE_URL + '/pages/' + slug + (about ? '#about' : '#service'),
     url: SITE_URL + '/pages/' + slug, name: service.title, description: service.description,
+    ...(photo && { image: SITE_URL + photo.src }),
     ...(about
       ? { about: { '@id': SITE_URL + '/#organisation' } }
-      : { serviceType: service.eyebrow, provider: { '@id': SITE_URL + '/#organisation', name: CONTACT.name }, areaServed: { '@type': 'Country', name: 'Australia' } }),
+      : { serviceType: heading, provider: { '@id': SITE_URL + '/#organisation', name: CONTACT.name }, areaServed: { '@type': 'Country', name: 'Australia' } }),
   };
+  const jsonLd = <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviews.length ? [schema, reviewedBusiness(reviews)] : schema).replace(/</g, '\\u003c') }}/>;
+
+  if (service.quote && photo) {
+    const quote = service.quote;
+    const examples = service.examples?.filter(item => !('todo' in item) && item.label !== 'For a church wedding');
+    const next = (relatedServices[slug] ?? []).flatMap(key => services.filter(item => item.slug === key));
+    const links = [
+      ...related.map(item => ({ href: '/guides/' + item.slug, title: item.title })),
+      ...next.map(item => ({ href: '/pages/' + item.slug, title: item.heading ?? item.title })),
+    ];
+    const button = <a className={styles.button} href="#quote">{service.cta} <span aria-hidden="true">↓</span></a>;
+    return <main id="main-content" className={styles.page}>
+      <article>
+        <header className={styles.hero}>
+          <div className={styles.frame}>
+            <Breadcrumbs items={[{ name: 'Services', path: '/services' }, { name: heading, path: '/pages/' + slug }]}/>
+            <div className={styles.lead}>
+              <div className={styles.headline}>
+                <p className={styles.eyebrow}>{service.eyebrow}</p>
+                <h1>{serviceHeading(heading)}</h1>
+              </div>
+              <figure className={styles.feature}>
+                <img src={photo.src} srcSet={`${photo.smallSrc} ${photo.smallWidth}w, ${photo.src} ${photo.width}w`}
+                  sizes="(max-width: 800px) 92vw, (max-width: 1600px) 46vw, 720px"
+                  alt={photo.alt} width={photo.width} height={photo.height} fetchPriority="high"
+                  style={service.hero?.position ? { objectPosition: service.hero.position } : undefined}/>
+                {slug === 'trophies-awards' ? <figcaption><a href="/work/presentation-trophies">AI studio visualisation · See original photo <span aria-hidden="true">↗</span></a></figcaption>
+                  : renders[slug] ? <figcaption className={styles.render}>Studio render</figcaption>
+                  : service.hero && <figcaption><a href={service.hero.href}>{service.hero.caption} <span aria-hidden="true">↗</span></a></figcaption>}
+              </figure>
+              <div className={styles.summary}>
+                <p>{service.intro}</p>
+                <div className={styles.actions}>{button}<a className={styles.phone} href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a></div>
+                {service.crossLink && <a className={styles.crossLink} href={service.crossLink.href}>{service.crossLink.text} <span aria-hidden="true">{service.crossLink.href.startsWith('#') ? '↓' : '→'}</span></a>}
+              </div>
+            </div>
+            {service.highlights && <OrderHighlights items={service.highlights}/>}
+          </div>
+        </header>
+
+        <section className={styles.quote} id="quote" aria-labelledby="service-quote-title">
+          <div className={styles.frame}>
+            <div className={styles.quoteIntro}>
+              <p className={styles.eyebrow}>Enquire with our Sydney studio</p>
+              <h2 id="service-quote-title">{quote.heading}</h2>
+              <p>{quote.text}</p>
+              <a className={styles.upload} href={'/enquiry?route=file&service=' + slug}>Start a detailed enquiry <span aria-hidden="true">↗</span></a>
+            </div>
+            <div className={styles.form}>
+              <EnquiryForm quick={{ route, service: slug, prompt: quote.prompt, dateLabel: quote.dateLabel, quantityLabel: quote.quantityLabel }}/>
+              <noscript><p>Please enable JavaScript to use this form, or email <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>.</p></noscript>
+            </div>
+            <div className={styles.contact}>
+              <a href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a>
+              <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>
+            </div>
+          </div>
+        </section>
+
+        <div className={styles.frame}>
+          {slug === 'wholesale' && <section className={styles.range} id="range" aria-labelledby="range-title">
+            <p className={styles.eyebrow}>The studio range</p>
+            <div className={styles.rangeHead}>
+              <h2 id="range-title">What we print <em>in bulk</em></h2>
+              <a className={styles.profile} href="#quote">Quote a custom design <span aria-hidden="true">↑</span></a>
+            </div>
+            <StudioRange collection="wholesale"/>
+            <div className={styles.reorder} id="batch" data-reveal>
+              <div>
+                <p className={styles.eyebrow}>Batch preview</p>
+                <h3>How many pieces?</h3>
+                <p>Start with one design and preview it in sets of 10, 50 or 100. Custom batches start at 10. We can quote two quantities so you can compare the cost per piece.</p>
+                <a href="#quote">Compare quantities <span aria-hidden="true">↑</span></a>
+                <p>Restocking a range? Plan a pilot batch and regular deliveries around your sales calendar.</p>
+                <a href="/pages/ongoing-supply">Contract 3D printing <span aria-hidden="true">↗</span></a>
+              </div>
+              <BatchPreview/>
+            </div>
+          </section>}
+
+          {service.facts && service.facts.length > 0 && <dl className={styles.facts}>{service.facts.map(fact =>
+            <div key={fact.label} data-reveal><dt>{fact.label}</dt><dd>{fact.href ? <a href={fact.href}>{fact.value}</a> : fact.value}</dd></div>
+          )}</dl>}
+
+          {service.sections.length > 0 && <section className={styles.band} aria-labelledby="service-process-title">
+            <p className={styles.eyebrow}>Our process</p>
+            <h2 id="service-process-title">How it <em>works</em></h2>
+            <ol className={styles.process}>{service.sections.map((section, index) =>
+              <li key={section.title} data-reveal>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{section.title}</h3><p>{section.text}</p>
+                {section.points && <ul>{section.points.map(point => <li key={point}>{point}</li>)}</ul>}
+              </li>
+            )}</ol>
+          </section>}
+
+          {!examples?.length && work.length === 1 ? <section className={`${styles.split} ${styles.project}`} data-reveal aria-labelledby="service-work-title">
+            <div>
+              <p className={styles.eyebrow}>From the studio</p>
+              <h2 id="service-work-title">{work[0].title}</h2>
+              <p>{work[0].summary}</p>
+              <a className={styles.profile} href={'/work/' + work[0].slug}>View the project <span aria-hidden="true">↗</span></a>
+            </div>
+            <img src={work[0].images[0].src} alt={work[0].images[0].alt || work[0].title} loading="lazy"
+              width={work[0].images[0].width} height={work[0].images[0].height}/>
+          </section> : ((examples?.length ?? 0) > 0 || work.length > 0) && <section className={styles.band} aria-labelledby="service-work-title">
+            <p className={styles.eyebrow}>From the studio</p><h2 id="service-work-title">Recent <em>work</em></h2>
+            {examples?.length ? <ExampleGrid items={examples}/> : <WorkGrid items={work}/>}
+          </section>}
+
+          {service.faq && <section className={styles.split} aria-labelledby="service-faq-title">
+            <div><p className={styles.eyebrow}>Good to know</p><h2 id="service-faq-title">Common <em>questions</em></h2></div>
+            <div className={styles.faq}>{service.faq.map(item =>
+              <details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p>
+                {item.link && <p><a href={item.link.href}>{item.link.text} <span aria-hidden="true">→</span></a></p>}
+              </details>
+            )}</div>
+          </section>}
+
+          {reviews.length > 0 && <section className={styles.band} aria-labelledby="service-reviews-title">
+            <p className={styles.eyebrow}>Reviews</p>
+            <h2 id="service-reviews-title">What customers <em>say</em></h2>
+            <div className={styles.reviews}>{reviews.map(review => <figure key={review.id}>
+              {review.rating ? <span role="img" aria-label={review.rating + ' out of 5 stars'}>{'★'.repeat(review.rating)}</span> : null}
+              <blockquote>{review.quote}</blockquote>
+              <figcaption><strong>{review.author}</strong>{review.role && <span>{review.role}</span>}<small>{SOURCE_LABELS[review.source]}</small></figcaption>
+            </figure>)}</div>
+            <a className={styles.profile} href={GBP_URL} target="_blank" rel="noreferrer">Read our Google reviews <span aria-hidden="true">↗</span></a>
+          </section>}
+
+          {links.length > 0 && <section className={styles.split} aria-labelledby="service-next-title">
+            <div><p className={styles.eyebrow}>More from the studio</p><h2 id="service-next-title">Explore <em>further</em></h2></div>
+            <ul className={styles.links}>{links.map(link => <li key={link.href}>
+              <a href={link.href}>{link.title} <span aria-hidden="true">↗</span></a>
+            </li>)}</ul>
+          </section>}
+
+          <section className={styles.end}>
+            <h2>Tell us about <em>your project</em></h2>
+            <div className={styles.actions}><a className={styles.button} href="#quote">{service.cta} <span aria-hidden="true">↑</span></a><a className={styles.phone} href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a></div>
+          </section>
+        </div>
+      </article>
+      {jsonLd}
+    </main>;
+  }
+
   const glance = (service.facts || service.highlights) && <div className="service-glance"><p className="section-tag">QUICK FACTS</p>
-    {service.highlights && <ul className="service-glance-key">{service.highlights.map(item => <li key={item}>{item}</li>)}</ul>}
+    {service.highlights && <ul className="service-glance-key">{service.highlights.map(item => <li key={item.label}>{item.label} · {item.value}</li>)}</ul>}
     {service.facts && service.facts.length > 0 && <dl>{service.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.href ? <a href={fact.href}>{fact.value}</a> : fact.value}</dd></div>)}</dl>}
   </div>;
+  const covers = Object.fromEntries(Object.entries(service.guideCovers ?? {}).map(([guide, cover]) => [guide, heroPhoto(cover)]));
   const more = <>
     {related.length > 0 && <GuideGrid items={related} covers={covers}/>}
     <ul className="service-links">{services.filter(item => item.slug !== slug && item.slug !== 'about').map(item => <li key={item.slug}><a href={'/pages/' + item.slug}><span className="section-tag">{item.eyebrow}</span><b>{item.title}</b><span aria-hidden="true">→</span></a></li>)}</ul>
   </>;
   const moreTitle = related.length > 0 ? 'Guides and other services' : 'Our services';
-  return <main id="main-content" className={'document-page service-page' + (landing ? ' is-landing' : '')}><article>
+  return <main id="main-content" className="document-page service-page"><article>
     <Breadcrumbs items={[...(about ? [] : [{ name: 'Services', path: '/services' }]), { name: heading, path: '/pages/' + slug }]}/>
 
-    {landing && photo ? <header className="service-hero is-landing">
-      <div className="service-hero-copy">
-        <p className="section-tag">{service.eyebrow}</p><h1>{heading}</h1>
-        {service.crossLink && <p className="service-crosslink"><a href={service.crossLink.href}>{service.crossLink.text} <span aria-hidden="true">→</span></a></p>}
-      </div>
-      <figure className="service-hero-photo">
-        <img src={photo.src} srcSet={`${photo.smallSrc} ${photo.smallWidth}w, ${photo.src} ${photo.width}w`} sizes="(max-width: 900px) 92vw, 38vw" alt={photo.alt} width={photo.width} height={photo.height} fetchPriority="high" style={service.hero?.position ? { objectPosition: service.hero.position } : undefined}/>
-        <figcaption><a href={service.hero!.href}>{service.hero!.caption} <span aria-hidden="true">↗</span></a></figcaption>
-      </figure>
-      <div className="service-actions"><a className="primary" href={enquiry}>{service.cta} <span aria-hidden="true">↗</span></a><a href={'tel:' + CONTACT.tel}>Or call {CONTACT.phone}</a></div>
-      <div className="service-hero-body"><p className="document-lede">{service.intro}</p><MockupNote href="/enquiry?type=idea"/></div>
-      {glance}
-    </header> : <header className="service-hero">
+    <header className="service-hero">
       <div>
         <p className="section-tag">{service.eyebrow}</p><h1>{heading}</h1><p className="document-lede">{service.intro}</p>
         <div className="service-actions"><a className="primary" href={enquiry}>{service.cta} <span aria-hidden="true">↗</span></a>{!about && <a href={'tel:' + CONTACT.tel}>Or call {CONTACT.phone}</a>}</div>
         <MockupNote/>
       </div>
       {glance}
-    </header>}
+    </header>
 
     {service.examples ? <section className="service-band service-work" aria-labelledby="service-work-title">
       <div className="service-band-head"><div><p className="section-tag">OUR WORK</p><h2 id="service-work-title">Examples of our work</h2></div><a href="/work">See all our work →</a></div>
@@ -93,17 +269,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     </section> : work.length > 0 && <section className="service-band service-work" aria-labelledby="service-work-title">
       <div className="service-band-head"><div><p className="section-tag">OUR WORK</p><h2 id="service-work-title">Examples of our work</h2></div><a href="/work">See all our work →</a></div>
       <WorkGrid items={work}/>
-    </section>}
-
-    {service.quote && <section className="service-quote" id="quote" aria-labelledby="service-quote-title">
-      <div className="service-quote-intro">
-        <p className="section-tag">GET A QUOTE</p><h2 id="service-quote-title">{service.quote.heading}</h2><p>{service.quote.text}</p>
-        <p className="service-quote-call">Prefer to talk? <a href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a></p>
-      </div>
-      <div className="service-quote-form">
-        <EnquiryForm quick={{ route, prompt: service.quote.prompt, dateLabel: service.quote.dateLabel, quantityLabel: service.quote.quantityLabel }}/>
-        <noscript><p>Please enable JavaScript to use this form, or email <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>.</p></noscript>
-      </div>
     </section>}
 
     {service.faq ? <section className="service-band service-faq" aria-labelledby="service-faq-title">
@@ -123,16 +288,14 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       </figure>)}</div>
     </section>}
 
-    {landing
-      ? <PhoneFold className="service-band service-more" summary={<summary className="service-band-head"><div><p className="section-tag">MORE</p><h2 id="service-next-title">{moreTitle}</h2></div><span className="service-more-toggle" aria-hidden="true"/></summary>}>{more}</PhoneFold>
-      : <section className="service-band" aria-labelledby="service-next-title">
-        <div className="service-band-head"><div><p className="section-tag">MORE</p><h2 id="service-next-title">{moreTitle}</h2></div></div>
-        {more}
-      </section>}
+    <section className="service-band" aria-labelledby="service-next-title">
+      <div className="service-band-head"><div><p className="section-tag">MORE</p><h2 id="service-next-title">{moreTitle}</h2></div></div>
+      {more}
+    </section>
 
     <section className="service-cta">
       <div><p className="section-tag">{about ? 'CONTACT' : 'GET A QUOTE'}</p><h2>{about ? 'Get in touch.' : 'Tell us what you need.'}</h2><p>Send what you know so far, like the quantity, size, finish and when you need it. We’ll get back to you with pricing and timing.</p></div>
       <div className="service-cta-actions"><a className="primary" href={enquiry}>{service.cta} <span aria-hidden="true">↗</span></a><a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a><a href={'tel:' + CONTACT.tel}>{CONTACT.phone}</a></div>
     </section>
-  </article><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviews.length ? [schema, reviewedBusiness(reviews)] : schema).replace(/</g, '\\u003c') }}/></main>;
+  </article>{jsonLd}</main>;
 }

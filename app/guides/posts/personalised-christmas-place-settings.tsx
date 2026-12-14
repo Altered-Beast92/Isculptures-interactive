@@ -1,3 +1,5 @@
+import GuideTable from '../../components/guide-table';
+
 export default function PersonalisedChristmasPlaceSettings() {
   return (
     <>
@@ -40,17 +42,10 @@ export default function PersonalisedChristmasPlaceSettings() {
         boxed or unboxed. As of October 2026, our Etsy shop lists a set of 10 at AU$60 unboxed or AU$110 boxed, and a set of 20
         at AU$120 unboxed or AU$220 boxed.
       </p>
-      <div className="guide-table-wrap">
-        <table>
-          <thead>
-            <tr><th>Piece</th><th>Where the name goes</th><th>Etsy price, as of October 2026</th><th>Suits</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Christmas tree place setting</td><td>On the star topper</td><td>AU$40 per piece</td><td>Christmas lunches and dinners, venue functions</td></tr>
-            <tr><td>Rose sculpture</td><td>On the round base</td><td>AU$60 for 10 unboxed, AU$110 for 10 boxed</td><td>Year-end dinners and functions without a Christmas theme</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <GuideTable columns={['Piece', 'Where the name goes', 'Etsy price, as of October 2026', 'Suits']} rows={[
+        ['Christmas tree place setting', 'On the star topper', 'AU$40 per piece', 'Christmas lunches and dinners, venue functions'],
+        ['Rose sculpture', 'On the round base', 'AU$60 for 10 unboxed, AU$110 for 10 boxed', 'Year-end dinners and functions without a Christmas theme'],
+      ]}/>
       <p>
         These are the catalogue prices for single orders through Etsy. An event batch with your own names, colours or wording
         is quoted separately.

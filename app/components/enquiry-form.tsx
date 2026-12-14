@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MAX_SLOTS, extensionOf, routeFromParams, validateEnquiry, validateFiles, type EnquiryRoute } from '../../lib/enquiry';
+import { materialChoices, type MaterialChoice } from '../../lib/materials';
 import dynamic from 'next/dynamic';
 import RouteIcon from './route-icons';
 import PrintComplete from './print-complete';
-import { track, trackEnquiryConversion } from '../../lib/analytics';
+import { serviceSource, track, trackEnquiryConversion } from '../../lib/analytics';
 const ModelPreview = dynamic(() => import('./model-preview'), { ssr: false });
 
 type Config = { available: boolean; uploads: boolean; turnstileSiteKey?: string };
@@ -17,7 +18,7 @@ const categories: { route: EnquiryRoute; title: string; description: string; gui
   { route: 'bulk', title: 'Event favours & gifts', description: 'Bonbonniere, keepsakes and personalised gifts for weddings, christenings and other events.', guidance: '', prompt: 'What’s the occasion? Include the number of guests, any names or wording, and the event date.' },
   { route: 'supply', title: 'Business & repeat orders', description: 'Stock for your shop, branded products or batches you’ll reorder.', guidance: '', prompt: 'What do you need made? Include the quantity and whether it’s a one-off or something you’ll reorder.' },
   { route: 'design', title: 'Start from an idea', flag: 'FREE DESIGN MOCKUP', description: 'No 3D file? Send a sketch, photo or description and we’ll work out the design.', guidance: 'Any design costs are included in your quote.', prompt: 'Describe your idea: what it’s for, roughly how big, and any photos or references you like.' },
-  { route: 'file', title: 'I have a 3D file', description: 'Send an STL, OBJ or 3MF and we’ll check it’s ready to print.', guidance: 'Tell us if you need a prototype first.', prompt: 'What’s the part for? Include the quantity, size, any material preference and the tolerances that matter.' },
+  { route: 'file', title: 'I have a file or reference', description: 'Share a 3D file, drawing or photo so we can check what’s involved.', guidance: 'You can attach your files below. Tell us if you need a prototype first.', prompt: 'What would you like to make from the file? Include the quantity, size and any materials, colours or details that matter.' },
 ];
 const fileSize = (bytes: number) => bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? Math.round(bytes / 1024) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
 // A quote needs to see the piece, not every pixel, so photographs travel at a workable size.
@@ -63,13 +64,17 @@ function putFile(url: string, file: File, onProgress: (fraction: number) => void
 /** The short form on a landing page. The page sets the category, so there are no tiles, and it asks
  *  only for what a first quote needs. It sends through the same handler, human check and
  *  conversion tracking as the quote page, so an enquiry from either counts the same way. */
-export type QuickQuote = { route: EnquiryRoute; prompt: string; dateLabel: string; quantityLabel: string };
+export type QuickQuote = { route: EnquiryRoute; service: string; prompt: string; dateLabel: string; quantityLabel: string };
 // One page, not steps. The only things a visitor must give are what they want made, a name and
 // an email; everything else is either optional in plain sight or folded into "Add more detail".
 // The Send button is never silently disabled: pressing it always either sends or says why not.
 export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
+  const compareQuantities = quick?.service === 'wholesale';
+  const repeat = quick?.service === 'ongoing-supply';
+  const dateKey = quick?.route === 'bulk' ? 'eventDate' : 'requiredBy';
   const [route, setRoute] = useState<EnquiryRoute>(quick?.route ?? 'bulk');
   const [hasSelected, setHasSelected] = useState(!!quick);
+  const [materialChoice, setMaterialChoice] = useState<MaterialChoice | null>(null);
   // The quote page loads the human check as soon as a category is picked. A landing page's form sits
   // further down, so the check waits until the form is nearly on screen or a field is touched,
   // rather than loading Cloudflare's script with the photo a phone is trying to show first.
@@ -108,12 +113,24 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
     // ?type=event (or the older ?route=bulk) skips the tiles and opens the form at that category.
     const requested = quick ? null : routeFromParams(params);
     if (requested) { setRoute(requested); setHasSelected(true); }
+    // Carry only a recognised studio sample into the full business enquiry.
+    if (!quick && params.get('route') === 'supply' && form.current) {
+      const choice = materialChoices.get(params.get('material') ?? '');
+      if (choice) {
+        // Preserve values restored by the browser when moving these fields out of the folded section.
+        const existing = new FormData(form.current);
+        setMaterialChoice({
+          material: String(existing.get('material') || choice.material),
+          finish: String(existing.get('finish') || choice.finish),
+        });
+      }
+    }
     const project = params.get('project')?.slice(0, 200);
     const briefInput = form.current?.elements.namedItem('brief');
     if (project && briefInput instanceof HTMLTextAreaElement && !briefInput.value) briefInput.value = `I'm interested in a project similar to ${project}.\n\n`;
     let referrerHost = '';
     try { referrerHost = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
-    source.current = { sourcePath: window.location.pathname, referrerHost, campaign: { source: params.get('utm_source') || '', medium: params.get('utm_medium') || '', campaign: params.get('utm_campaign') || '' } };
+    source.current = { sourcePath: serviceSource() || window.location.pathname, referrerHost, campaign: { source: params.get('utm_source') || '', medium: params.get('utm_medium') || '', campaign: params.get('utm_campaign') || '' } };
     try {
       const saved = JSON.parse(sessionStorage.getItem('isculptures-attribution') || 'null');
       if (!params.has('utm_source') && saved?.campaign && typeof saved.referrerHost === 'string') source.current = { ...source.current, referrerHost: saved.referrerHost, campaign: saved.campaign };
@@ -161,7 +178,13 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
   }, [config?.turnstileSiteKey, hasSelected, armed]);
   useEffect(() => { if (state === 'sent') feedback.current?.focus(); }, [state]);
   // On a landing page the form is already open when the page loads; focusing it would scroll past the photo.
-  useEffect(() => { if (hasSelected && !quick) projectHeading.current?.focus(); }, [hasSelected, route, quick]);
+  useEffect(() => {
+    if (!hasSelected || quick) return;
+    const heading = projectHeading.current;
+    heading?.focus({ preventScroll: true });
+    // Include the back button when the category tiles collapse on a small screen.
+    heading?.closest('.enquiry-category-intro')?.scrollIntoView({ block: 'nearest' });
+  }, [hasSelected, route, quick]);
   const error = (key: string) => errors[key] ? <span className="field-error" id={'error-' + key}>{errors[key]}</span> : null;
   const props = (key: string) => ({ 'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? 'error-' + key : undefined });
   // A corrected field should stop looking wrong straight away, not wait for the next send.
@@ -225,6 +248,18 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
       notes: field('notes'), heardFrom: field('heardFrom'), heardFromDetail: field('heardFromDetail'), ...source.current
     };
     const checked = validateEnquiry(payload);
+    // Store a second price break in the existing notes field. Annual quantity is a separate
+    // procurement detail and should never be populated from a volume comparison.
+    if (compareQuantities && field('compareQuantity')) {
+      const comparison = Number(field('compareQuantity'));
+      if (!Number.isSafeInteger(comparison) || comparison < 1 || comparison > 10000000) {
+        checked.errors.compareQuantity = 'Enter a whole number between 1 and 10,000,000.';
+      } else if (!payload.quantity || Number(payload.quantity) === comparison) {
+        checked.errors.compareQuantity = 'Enter two different quantities to compare.';
+      } else if (checked.data) {
+        checked.data.notes = 'Please also quote a batch of ' + comparison + ' pieces.';
+      }
+    }
     // An attachment that never arrived must not be quietly left out of the enquiry.
     const fileError = failed.length ? 'One of your files did not upload. Retry it or remove it before sending.' : validateFiles(stored);
     if (fileError) checked.errors.files = fileError;
@@ -284,6 +319,22 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
   };
   if (state === 'sent') return <div ref={feedback} tabIndex={-1} className="enquiry-success" role="status"><div className="enquiry-success-text"><p className="section-tag">ENQUIRY RECEIVED</p><h2>Thanks, we’ve got your enquiry.</h2><p>Your reference is <strong>{reference}</strong></p><p>We’ll read through it and reply to the email address you gave us. Sending an enquiry doesn’t lock in an order or a production slot.</p><a className="primary" href="/">Back to home</a></div><PrintComplete/></div>;
   const hasErrors = Object.values(errors).some(Boolean);
+  const materialField = <label>Material preference{materialChoice && <span> (optional)</span>}<input name="material" defaultValue={materialChoice?.material} maxLength={200} placeholder="Not sure? We can recommend."/></label>;
+  const finishField = <label>Finish, colour or branding{materialChoice && <span> (optional)</span>}<input name="finish" defaultValue={materialChoice?.finish} maxLength={500}/></label>;
+  const attachments = <div className="attachment-panel"><label htmlFor="files">Photos, sketches or 3D files <span>(optional)</span></label><p id="file-help">PNG, JPG, HEIC, PDF, STL, OBJ or 3MF. Up to {MAX_FILES} files, 50 MB each. They’re stored privately.</p>
+    {config && !config.uploads && <p className="attachment-hint">Uploads are unavailable here. You can still describe your project in the form.</p>}
+    <input id="files" type="file" multiple accept={EXTENSIONS.map(value => '.' + value).join(',')} disabled={!config?.uploads || uploads.length >= MAX_FILES} aria-describedby={errors.files ? 'file-help error-files' : 'file-help'} aria-invalid={!!errors.files} onChange={event => { const chosen = Array.from(event.target.files || []); event.target.value = ''; attach(chosen); }}/>
+    {error('files')}
+    {uploads.length > 0 && <ul className="attachment-list">{uploads.map(item => <li key={item.slot} className={'attachment attachment-' + item.status}>
+      <span className="attachment-name">{item.name}</span><span className="attachment-size">{fileSize(item.size)}</span>
+      <span className="attachment-state">{item.status === 'waiting' ? 'Uploads after the check below' : item.status === 'uploading' ? Math.round(item.progress * 100) + '%' : item.status === 'done' ? 'Uploaded' : 'Failed'}</span>
+      <progress className="attachment-progress" max={100} value={item.status === 'done' ? 100 : Math.round(item.progress * 100)} aria-label={'Upload progress for ' + item.name}/>
+      {item.status === 'error' && <span className="attachment-error">{item.error} <button type="button" className="text-btn" onClick={() => { if (ticketRef.current) transfer(item, ticketRef.current); }}>Retry</button></span>}
+      <button type="button" className="text-btn attachment-remove" onClick={() => detach(item.slot)} aria-label={'Remove ' + item.name}>Remove</button>
+    </li>)}</ul>}
+    {stored.some(item => /\.(stl|obj)$/i.test(item.name)) && <button className="text-btn" type="button" onClick={() => setPreview(preview === null ? stored.find(item => /\.(stl|obj)$/i.test(item.name))!.slot : null)}>{preview === null ? 'Preview a 3D model (optional)' : 'Close 3D preview'}</button>}
+    {previewable && <ModelPreview key={previewable.slot} file={previewable.file}/>}
+  </div>;
   return <>
     {!quick && <section className="route-picker" aria-labelledby="category-heading" hidden={hasSelected}>
       
@@ -302,19 +353,32 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
     <fieldset disabled={state === 'sending'}><legend className="visually-hidden">Your enquiry</legend>
       <input type="hidden" name="route" value={route}/>
       {quick ? <>
-        <label>What would you like made? <span>(required)</span><textarea name="brief" maxLength={5000} rows={4} {...props('brief')} placeholder={quick.prompt}/>{error('brief')}</label>
+        <label>What would you like made? <span>(required)</span><textarea name="brief" required maxLength={5000} rows={3} {...props('brief')} placeholder={quick.prompt}/>{error('brief')}</label>
         <div className="enquiry-grid">
-          <label>Your name <span>(required)</span><input name="name" autoComplete="name" maxLength={200} {...props('name')}/>{error('name')}</label>
-          <label>Email <span>(required)</span><input name="email" type="email" autoComplete="email" maxLength={254} {...props('email')}/>{error('email')}</label>
+          <label>Your name <span>(required)</span><input name="name" required autoComplete="name" maxLength={200} {...props('name')}/>{error('name')}</label>
+          <label>Email <span>(required)</span><input name="email" type="email" required autoComplete="email" maxLength={254} {...props('email')}/>{error('email')}</label>
         </div>
         <div className="enquiry-grid">
-          <label>Phone <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>
-          <label>{quick.dateLabel} <span>(optional)</span><input name="eventDate" type="date" min={today || undefined} {...props('eventDate')}/>{error('eventDate')}</label>
+          <label>{quick.quantityLabel} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" placeholder={compareQuantities ? 'e.g. 50' : undefined} {...props('quantity')}/>{error('quantity')}</label>
+          {compareQuantities
+            ? <label>Compare with <span>(optional)</span><input name="compareQuantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" placeholder="e.g. 200" {...props('compareQuantity')}/>{error('compareQuantity')}</label>
+            : repeat
+              ? <label>Frequency <span>(optional)</span><input name="frequency" maxLength={200} placeholder="e.g. Monthly"/></label>
+              : <label>{quick.dateLabel} <span>(optional)</span><input name={dateKey} type="date" min={today || undefined} {...props(dateKey)}/>{error(dateKey)}</label>}
         </div>
-        <div className="enquiry-grid">
-          <label>{quick.quantityLabel} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" {...props('quantity')}/>{error('quantity')}</label>
-        </div>
+        <details className="quick-details">
+          <summary>Attach a drawing, photo or 3D file <span>(optional)</span></summary>
+          {attachments}
+        </details>
+        <details className="quick-details">
+          <summary>{compareQuantities || repeat ? 'Add a phone number or delivery date' : 'Add a phone number'} <span>(optional)</span></summary>
+          <div className="enquiry-grid">
+            <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>
+            {(compareQuantities || repeat) && <label>{quick.dateLabel}<input name="requiredBy" type="date" min={today || undefined} {...props('requiredBy')}/>{error('requiredBy')}</label>}
+          </div>
+        </details>
       </> : <>
+      {materialChoice && <div className="enquiry-grid">{materialField}{finishField}</div>}
       <label>What would you like made? <span>(required)</span><textarea name="brief" maxLength={5000} rows={5} {...props('brief')} placeholder={selectedCategory.prompt}/>{error('brief')}</label>
       <div className="enquiry-grid">
         <label>{route === 'supply' ? 'Quantity per order' : 'How many?'} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" {...props('quantity')}/>{error('quantity')}</label>
@@ -334,38 +398,29 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
         <label>How did you hear about us? <span>(optional)</span><select name="heardFrom" value={heardFrom} onChange={event => setHeardFrom(event.target.value)}><option value="">Please select</option>{HEARD_FROM.map(({ option }) => <option key={option}>{option}</option>)}</select></label>
         {heardDetail && <label key={heardFrom}>{heardDetail} <span>(optional)</span><input name="heardFromDetail" maxLength={200}/></label>}
       </div>
-      <div className="attachment-panel"><label htmlFor="files">Photos, sketches or 3D files <span>(optional)</span></label><p id="file-help">PNG, JPG, HEIC, PDF, STL, OBJ or 3MF. Up to {MAX_FILES} files, 50 MB each. They’re stored privately.</p>
-        <input id="files" type="file" multiple accept={EXTENSIONS.map(value => '.' + value).join(',')} disabled={!config?.uploads || uploads.length >= MAX_FILES} aria-describedby="file-help" onChange={event => { const chosen = Array.from(event.target.files || []); event.target.value = ''; attach(chosen); }}/>
-        {error('files')}
-        {uploads.length > 0 && <ul className="attachment-list">{uploads.map(item => <li key={item.slot} className={'attachment attachment-' + item.status}>
-          <span className="attachment-name">{item.name}</span><span className="attachment-size">{fileSize(item.size)}</span>
-          <span className="attachment-state">{item.status === 'waiting' ? 'Uploads after the check below' : item.status === 'uploading' ? Math.round(item.progress * 100) + '%' : item.status === 'done' ? 'Uploaded' : 'Failed'}</span>
-          <progress className="attachment-progress" max={100} value={item.status === 'done' ? 100 : Math.round(item.progress * 100)} aria-label={'Upload progress for ' + item.name}/>
-          {item.status === 'error' && <span className="attachment-error">{item.error} <button type="button" className="text-btn" onClick={() => { if (ticketRef.current) transfer(item, ticketRef.current); }}>Retry</button></span>}
-          <button type="button" className="text-btn attachment-remove" onClick={() => detach(item.slot)} aria-label={'Remove ' + item.name}>Remove</button>
-        </li>)}</ul>}
-        {stored.some(item => /\.(stl|obj)$/i.test(item.name)) && <button className="text-btn" type="button" onClick={() => setPreview(preview === null ? stored.find(item => /\.(stl|obj)$/i.test(item.name))!.slot : null)}>{preview === null ? 'Preview a 3D model (optional)' : 'Close 3D preview'}</button>}
-        {previewable && <ModelPreview key={previewable.slot} file={previewable.file}/>}
-      </div>
+      {attachments}
       <details className="optional-details"><summary>Add more detail (optional)</summary>
         <div className="enquiry-grid" hidden={route !== 'supply'}><label>Estimated annual quantity<input name="annualQuantity" disabled={route !== 'supply'} type="number" inputMode="numeric" min="1" max={10000000} step="1" {...props('annualQuantity')}/>{error('annualQuantity')}</label><label>Order frequency<input name="frequency" maxLength={200} placeholder="e.g. one-off, monthly, quarterly, seasonal" disabled={route !== 'supply'}/></label></div>
         <div className="enquiry-grid">
           <label>Approximate size<input name="dimensions" maxLength={500} placeholder="e.g. 80 mm tall"/></label>
-          <label>Finish, colour or branding<input name="finish" maxLength={500}/></label>
+          {!materialChoice && finishField}
           <label>Packaging<input name="packaging" maxLength={500} placeholder="e.g. boxed with ribbon and a name tag"/></label>
           <label>Budget or target price (AUD)<input name="budget" maxLength={100} placeholder="e.g. $15 per item, or $2,000 total"/></label>
-          <label>Material preference<input name="material" maxLength={200} placeholder="Not sure? We can recommend."/></label>
+          {!materialChoice && materialField}
           <label>Company or organisation<input name="company" autoComplete="organization" maxLength={200}/></label>
         </div>
         <label>I’m enquiring as<select name="customerType" defaultValue=""><option value="">Please select</option>{CUSTOMER_TYPES.map(type => <option key={type}>{type}</option>)}</select></label>
         <label className="check-label"><input type="checkbox" name="deadlineFixed"/>The date can’t move (for example, an event day)</label>
         <label>Multiple destinations or delivery notes<input name="destinations" maxLength={500}/></label>
-        <label>Anything else we should know?<textarea name="notes" rows={3} maxLength={3000} placeholder="Repeat order reference, approvals, tolerances, supplier onboarding or confidentiality requirements."/></label>
+        <label>Anything else we should know?<textarea name="notes" rows={3} maxLength={3000} placeholder="Repeat order reference, approvals, packaging, supplier onboarding or confidentiality requirements."/></label>
       </details>
       </>}
     </fieldset>
     <div className="trap" aria-hidden="true"><label>Leave empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-    <div className="challenge-panel" hidden={!config?.turnstileSiteKey}><div ref={challenge}/></div>
+    <div className="challenge-panel" hidden={!config?.turnstileSiteKey || !armed}>
+      {!ticket && <p className="fineprint">Spam protection by Cloudflare</p>}
+      <div ref={challenge}/>
+    </div>
     <div ref={feedback} tabIndex={-1} className="enquiry-feedback" aria-live="assertive">{hasErrors && <p className="form-error">Please check the highlighted fields above.</p>}{message && <p className="form-error">{message} <a href="mailto:info@isculptures.com.au">Email the studio</a>.</p>}</div>
     <p className="fineprint consent-note">By sending, you agree we can use your details and any files to reply to this enquiry, as set out in our <a href="/policies/privacy-policy" target="_blank" rel="noreferrer">privacy notice</a>.</p>
     <div className="enquiry-step-actions enquiry-send"><button className="primary" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending your enquiry…' : 'Send enquiry ↗'}</button></div>
