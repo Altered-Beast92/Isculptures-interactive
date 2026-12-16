@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { track } from '../../lib/analytics';
 import BrandLogo from './brand-logo';
-import { CONTACT, LANDING_PAGES } from '../../lib/site';
+import { CONTACT, LANDING_PAGES, showStatuesLink } from '../../lib/site';
 
 const groups = [
   { id: 'bulk', label: 'Bulk & wholesale', links: [
@@ -92,7 +92,7 @@ export default function SiteNav() {
           </div>
         </div>)}
         <a href="/pages/custom-toy-making" aria-current={pathname === '/pages/custom-toy-making' ? 'page' : undefined}>Toys &amp; collectibles</a>
-        <a href="/products" aria-current={pathname === '/products' ? 'page' : undefined}>Statues &amp; icons</a>
+        {showStatuesLink(pathname) && <a href="/products" aria-current={pathname === '/products' ? 'page' : undefined}>Statues &amp; icons</a>}
         <a href="/work" aria-current={pathname === '/work' ? 'page' : undefined}>Our work</a>
         <a className="studio-mobile-link" href="/guides">Guides</a>
         <a className="studio-mobile-link" href="/services">All services</a>

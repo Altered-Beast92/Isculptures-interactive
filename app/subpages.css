@@ -346,10 +346,10 @@ nav.breadcrumbs a{display:inline-block;padding-block:13px;margin-block:-13px}
 /* The short quote form, on the same sand panel as the page's other call to action. */
 .service-quote{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:28px clamp(32px,5vw,80px);margin-top:clamp(56px,6vw,88px);padding:clamp(26px,4vw,56px);background:var(--sand);color:var(--sand-ink);border-radius:4px;scroll-margin-top:12px}
 .service-quote .section-tag{color:#65502f}
-.service-quote h2{margin:14px 0 12px;font:500 clamp(30px,2.2vw + 12px,46px)/1.1 var(--font-playfair),serif;letter-spacing:-.03em;color:var(--sand-ink)}
+.service-quote h2{margin:0 0 12px;font:500 clamp(30px,2.2vw + 12px,46px)/1.1 var(--font-playfair),serif;letter-spacing:-.03em;color:var(--sand-ink);text-wrap:balance}
 .service-quote-intro>p:not(.section-tag){margin:0;font-size:16px;line-height:1.7;color:var(--sand-muted)}
-.service-quote-intro>.service-quote-call{margin-top:18px}
-.service-quote-call a{font-weight:700;color:var(--sand-ink);text-decoration:underline;text-underline-offset:4px}
+.service-quote-call{display:grid;justify-items:start;margin-top:14px}
+.service-quote-call a{padding-block:10px;font-size:16px;font-weight:700;line-height:1.5;color:var(--sand-ink);text-decoration:underline;text-underline-offset:4px;text-wrap:balance;overflow-wrap:anywhere}
 .service-quote .enquiry-form{margin:0;padding:0;background:transparent;color:var(--sand-ink)}
 .service-quote .enquiry-form label{margin-bottom:16px}
 .service-quote .enquiry-form label>span{font-size:12px;color:var(--sand-muted)}
@@ -401,6 +401,7 @@ nav.breadcrumbs a{display:inline-block;padding-block:13px;margin-block:-13px}
   main.service-page.is-landing :is(.service-band,.service-quote+.service-ledger){margin-top:44px}
   .service-quote{margin-top:44px;padding:24px 18px 26px}
   .service-quote .enquiry-form{margin-inline:0}
+  .service-quote .enquiry-form textarea{min-height:calc(6lh + 26px)}
   .service-quote h2{font-size:30px}
   .service-quote .enquiry-success{flex-direction:column-reverse;align-items:flex-start;padding:22px}
   .service-faq .faq-list summary{font-size:19px}

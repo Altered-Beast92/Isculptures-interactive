@@ -111,7 +111,7 @@ export const services: Service[] = [
     reviews: ['google-hydrion-admin', 'google-richard-bailey'],
   },
   {
-    slug: 'custom-toy-making', published: '2026-12-14', updated: '2026-12-14', route: 'design',
+    slug: 'custom-toy-making', published: '2026-12-14', updated: '2026-12-16', route: 'design',
     title: 'Custom toy making & collectibles Sydney',
     heading: 'Custom designer toys & collectibles',
     description: 'Turn original artwork into 3D printed designer toys, mascot figures or tabletop pieces. Order a prototype and a small batch from our Sydney studio.',
@@ -126,7 +126,7 @@ export const services: Service[] = [
     ],
     facts: [
       { label: 'Designed for', value: 'Artists, studios, brands and game creators' },
-      { label: 'What we make', value: 'Display figures, tabletop pieces and prototypes' },
+      { label: 'What we make', value: 'Display figures, tabletop pieces & prototypes (ages 14+)' },
       { label: 'Delivery', value: 'Made in Sydney and shipped Australia-wide' },
     ],
     sections: [
@@ -141,6 +141,7 @@ export const services: Service[] = [
       dateLabel: 'Target date', quantityLabel: 'Planned batch size',
     },
     faq: [
+      { question: 'Are these certified children’s toys?', answer: 'No. We make display collectibles, designer art figures, tabletop pieces and visual prototypes intended for ages 14+ and adult collectors. They are not tested or certified as children’s toys under AS/NZS ISO 8124, so they aren’t suitable for young children.' },
       { question: 'Can I start with a drawing?', answer: 'Yes. A drawing with notes on the pose, colours and finished size helps us estimate the modelling work. If you already have a model, you can send an STL, OBJ or 3MF file for review.' },
       { question: 'Can I order a prototype before a full run?', answer: 'Ask us to quote a prototype separately. You can review the proportions, base and detail at the intended size. Let us know what needs to change before you approve the production run.' },
       { question: 'Can you print my character in colour?', answer: 'Yes. We can print in a single colour or discuss optional multicolour printing. A colour reference helps us check which details will read clearly at your chosen scale.' },

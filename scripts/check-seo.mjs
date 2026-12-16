@@ -97,16 +97,32 @@ for (const url of urls) {
     });
     breadcrumbCount++;
   }
+  const header = visible.match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1] ?? '';
+  const menu = hrefs(header);
+  const footer = hrefs(visible.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] ?? '');
+  const showProducts = !quoteServices.includes(location.pathname) || location.pathname === '/pages/bonbonniere-custom';
+  assert.equal(menu.has('/products'), showProducts, `Unexpected catalogue link visibility in header: ${url}`);
+  assert.equal(footer.has('/products'), showProducts, `Unexpected catalogue link visibility in footer: ${url}`);
+  assert.ok(!menu.has('/pages/industrial'), `Industrial page listed in navigation: ${url}`);
   if (location.pathname === '/pages/industrial') {
-    assert.ok(schemas.some(schema => schema['@type'] === 'WebPage' && schema.url === url), 'Missing industrial handoff page');
-    assert.ok(hrefs(visible).has('https://regenlabsau.com/'), 'Missing RegenLabs AU link');
-    assert.ok(!schemas.some(schema => schema['@type'] === 'Service'), 'Industrial work is not a studio service');
+    assert.ok(schemas.some(schema => schema['@type'] === 'WebPage' && schema.url === url), 'Missing industrial enquiry page');
+    assert.ok(!schemas.some(schema => schema['@type'] === 'Service'), 'Keep industrial enquiries separate from the service index');
+    const main = visible.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? '';
+    const destinations = hrefs(main);
+    // Only the shared footer's studio profiles should take visitors off site.
+    const profileHosts = new Set(['share.google', 'www.instagram.com', 'www.facebook.com', 'www.etsy.com']);
+    for (const href of hrefs(visible)) {
+      const target = new URL(href, url);
+      if (target.origin === origin || ['mailto:', 'tel:'].includes(target.protocol)) continue;
+      assert.ok(footer.has(href) && !destinations.has(href) && profileHosts.has(target.hostname), `Off-site industrial link: ${href}`);
+    }
+    assert.ok(destinations.has('#quote') || destinations.has('/enquiry?route=file&service=industrial'), 'Missing industrial enquiry link');
+    const quote = main.match(/<section\b[^>]*id="quote"[^>]*>(.*?)<\/section>/s)?.[1] ?? '';
+    assert.match(quote, /<form\b[^>]*id="project-enquiry-form"/, 'Missing inline industrial quote form');
   } else if (location.pathname.startsWith('/pages/') && location.pathname !== '/pages/about') {
     assert.ok(schemas.some(schema => schema['@type'] === 'Service' && schema.url === url), `Missing service schema: ${url}`);
     if (quoteServices.includes(location.pathname) || visible.includes('id="quote"')) {
       // Footer links and links in the page body cannot stand in for the menu.
-      const header = visible.match(/<header\b[^>]*>(.*?)<\/header>/s)?.[1] ?? '';
-      const menu = hrefs(header);
       for (const href of [...quoteServices, '#quote']) assert.ok(menu.has(href), `Header missing ${href}: ${url}`);
       const home = [...header.matchAll(/(<a\b[^>]*>)(.*?)<\/a>/gs)].find(([, tag]) => attrs(tag).href === '/');
       assert.match(home?.[2] ?? '', /<img\b[^>]*\ssrc="[^"]+"/, `Missing linked header logo: ${url}`);

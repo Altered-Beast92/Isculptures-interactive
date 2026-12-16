@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     stamp('/enquiry', CONTENT_DATES.enquiry.updated),
     stamp('/work', latest(...projects.map(item => item.updated ?? CONTENT_DATES.projects.updated))),
     stamp('/services', latest(...services.map(item => item.updated ?? CONTENT_DATES.services.updated))),
-    stamp('/pages/industrial', '2026-12-14'),
+    stamp('/pages/industrial', '2026-12-16'),
     stamp('/guides', latest(CONTENT_DATES.guides.updated, newestGuide)),
     stamp('/products', CONTENT_DATES.site.updated),
     ...guides.map(item => stamp('/guides/' + item.slug, guideUpdated(item))),

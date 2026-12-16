@@ -1,6 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import { CONTACT, GBP_URL, OPENING_HOURS, openingHoursText, etsyShopLink, LANDING_PAGES } from '../../lib/site';
+import { CONTACT, GBP_URL, OPENING_HOURS, openingHoursText, etsyShopLink, LANDING_PAGES, showStatuesLink } from '../../lib/site';
 import BrandLogo from './brand-logo';
 
 const groups = [
@@ -45,7 +45,9 @@ export default function SiteFooter() {
       {groups.map(group =>
         <div key={group.title}>
           <strong>{group.title}</strong>
-          {group.links.map(([label,href]) => <a key={href} href={landing && href === '/enquiry' ? '#quote' : href}>{label}</a>)}
+          {group.links
+            .filter(([,href]) => href !== '/products' || showStatuesLink(pathname))
+            .map(([label,href]) => <a key={href} href={landing && href === '/enquiry' ? '#quote' : href}>{label}</a>)}
         </div>
       )}
     </div>

@@ -11,6 +11,8 @@ export const LANDING_PAGES = [
   '/pages/events-custom-gifts', '/pages/trophies-awards',
   '/pages/wedding-bonbonniere', '/pages/bonbonniere-custom',
 ];
+export const showStatuesLink = (pathname: string) =>
+  !LANDING_PAGES.includes(pathname) || pathname === '/pages/bonbonniere-custom';
 export const CONTACT = { name: 'Impeccable Sculptures', legalName: 'Impeccable Sculptures', email: 'info@isculptures.com.au', phone: '0437 383 684', tel: '+61437383684' };
 // The branded card shown when any page is shared; project pages swap in their own photograph.
 export const SHARE_IMAGE = { url: SITE_URL + '/brand/impeccable-sculptures-share.jpg', width: 1200, height: 630, alt: 'Impeccable Sculptures, custom 3D printing in Sydney, with photographs of rose sculptures, boxed event favours and gift boxes' };
