@@ -41,13 +41,13 @@ export default function PersonalisedBabyShowerKeepsakes() {
         box or a snoubar bag. Some families who hold a baby shower also mark the first tooth with a celebration of its own,
         and the tag is made for that day rather than the shower.
       </p>
-      <GuideTable columns={['Piece', 'Personalisation', 'Colours', 'Etsy price, as of November 2026']} rows={[
+      <GuideTable columns={['Piece', 'Personalisation', 'Colours', 'Etsy price, as of December 2026']} rows={[
         ['Rose sculpture', 'A name or short line on the base', 'Yellow, red, white, pink, gold or purple rose', 'AU$60 for a set of 10 unboxed, AU$110 for 10 boxed'],
-        ['First tooth favour tag', 'An optional name', 'White, beige, pink, blue, purple or gold', 'AU$40 for a set of 10'],
+        ['First tooth favour tag', 'An optional name', 'White, beige, pink, blue, purple or gold', 'AU$38 for a set of 10'],
       ]}/>
       <p>
-        Both pieces come in larger sets on our Etsy shop. As of November 2026, the rose is AU$120 for 20 unboxed or AU$220
-        for 20 boxed, and AU$300 for 50 unboxed or AU$550 for 50 boxed. The tag is AU$80 for a set of 20 and AU$200 for a set of
+        Both pieces come in larger sets on our Etsy shop. As of December 2026, the rose is AU$120 for 20 unboxed or AU$220
+        for 20 boxed, and AU$300 for 50 unboxed or AU$550 for 50 boxed. The tag is AU$72 for a set of 20 and AU$170 for a set of
         50. Those are the catalogue prices for ready-made sets. A batch with your own colours, wording or a different design is
         quoted separately. The rose stands about 10cm tall and the tag about 6cm. Both can carry a name or a short line, and
         the tag doesn't have to be a tooth: we design any shape you ask for.

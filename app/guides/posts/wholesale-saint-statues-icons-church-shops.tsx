@@ -17,7 +17,7 @@ export default function WholesaleSaintStatuesIcons() {
         <a href="/pages/wholesale">wholesale and bulk page</a> covers how we work with retailers, resellers and parishes, and
         what to put in a first enquiry.
       </p>
-      <p>Three pieces from the catalogue show the range. Prices below are the single-piece catalogue prices as of November 2026.</p>
+      <p>Three pieces from the catalogue show the range. Prices below are the single-piece catalogue prices as of December 2026.</p>
       <ul>
         <li>
           <a href="/products/saint-michael-statue">Saint Michael the Archangel, defeating the devil</a>: a full-figure statue
@@ -30,7 +30,7 @@ export default function WholesaleSaintStatuesIcons() {
         </li>
         <li>
           <a href="/products/saint-joseph-icon">Saint Joseph and the child Jesus icon</a>: an arched relief with a lily in his
-          hand, for a wall or shelf. 15cm (AU$35), 20cm (AU$55) and 25cm (AU$85).
+          hand, for a wall or shelf. 15cm (AU$25), 20cm (AU$35) and 25cm (AU$45).
         </li>
       </ul>
       <p>

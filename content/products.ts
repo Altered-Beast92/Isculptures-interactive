@@ -17,10 +17,7 @@ export type Product = {
   intro: string;
   listingId: string;
   sizes: ProductSize[];
-  /** Only for a listing with regional pricing: the base ladder the Etsy API reports,
-   *  which is what buyers outside Australia pay. `sizes` above stays the Australian
-   *  price this site publishes; this field exists so scripts/etsy-sync.mjs still has
-   *  something real to check the listing against instead of reporting false drift. */
+  /** Full Etsy inventory when this page shows only some of the listing options. */
   etsyBaseSizes?: ProductSize[];
   colours: string[];
   /** Ribbon or finish choices offered alongside colour, where the listing has them. */
@@ -44,20 +41,11 @@ const LARGE_COLOURS = [...CORE_COLOURS, 'Wood', 'Blue', 'Green', 'Red'];
 const BONBONNIERE_COLOURS = [...CORE_COLOURS, 'Gold', 'Silver', 'Blue'];
 const MICHAEL_BONBONNIERE_COLOURS = [...CORE_COLOURS, 'Wood', 'Silk Black', 'Chocolate', 'Red', 'Orange', 'Purple', 'Yellow'];
 
-// These are the AUSTRALIAN prices, which is what this site must publish: the domain,
-// the currency and the delivery promise are all Australian.
-//
-// They do not match what the Etsy API reports. Those listings carry regional pricing,
-// and /listings/{id}/inventory returns only the base price charged everywhere else
-// (45/65/95 here). The Australian figure is set per market and is not exposed by the
-// v3 API at all, so it cannot be verified programmatically — check it against the
-// listing's Australian view in Shop Manager before changing anything below.
-const ICON_SIZES: ProductSize[] = [{ label: '15cm', price: 35 }, { label: '20cm', price: 55 }, { label: '25cm', price: 85 }];
-const ICON_BASE_SIZES: ProductSize[] = [{ label: '15cm', price: 45 }, { label: '20cm', price: 65 }, { label: '25cm', price: 95 }];
-// Verified in Shop Manager on 26 September 2026: all three sizes are AU$35 for
-// Australian buyers. Review this possible underprice before changing the listing.
-const MARY_ICON_SIZES: ProductSize[] = [{ label: '15cm', price: 35 }, { label: '20cm', price: 35 }, { label: '25cm', price: 35 }];
-const MARY_ICON_BASE_SIZES: ProductSize[] = [{ label: '15cm', price: 35 }, { label: '20cm', price: 60 }, { label: '25cm', price: 105 }];
+// Verified in Etsy Shop Manager on 16 December 2026. Each icon listing now
+// combines singles and packs. The website prices them on separate pages.
+const ICON_SIZES: ProductSize[] = [{ label: '15cm', price: 25 }, { label: '20cm', price: 35 }, { label: '25cm', price: 45 }];
+const ICON_PACKS: ProductSize[] = [{ label: '15cm, no box, set of 5', price: 100 }, { label: '15cm, boxed with ribbon, set of 5', price: 150 }];
+const ICON_INVENTORY = [...ICON_SIZES, ...ICON_PACKS];
 const STATUE_SIZES: ProductSize[] = [{ label: '15cm', price: 20 }, { label: '20cm', price: 45 }, { label: '25cm', price: 70 }, { label: '30cm', price: 95 }];
 const LARGE_SIZES: ProductSize[] = [{ label: '15cm', price: 50 }, { label: '20cm', price: 90 }, { label: '25cm', price: 120 }, { label: '30cm', price: 140 }];
 
@@ -96,60 +84,58 @@ export const products: Product[] = [
     slug: 'saint-michael-the-archangel-defender-of-faith-icon', title: 'Saint Michael the Archangel icon', listingId: '1893949429',
     summary: 'An arched relief icon of Saint Michael, 15cm to 25cm, in a range of colours.',
     intro: 'A wall or shelf icon in arched relief, showing Saint Michael as protector. The relief is cut deep enough to hold a shadow, so the detail stays readable across the room rather than only up close.',
-    sizes: ICON_SIZES, etsyBaseSizes: ICON_BASE_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
-    updated: '2026-09-21',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    updated: '2026-12-16',
   },
   {
     slug: 'saint-george-the-victorious', title: 'Saint George the Victorious icon', listingId: '1879775206',
     summary: 'An arched relief icon of Saint George on horseback defeating the dragon, 15cm to 25cm.',
     intro: 'Saint George mounted, spear lowered, with the dragon beneath. A traditional subject for baptisms, confirmations and house blessings, and one that suits the deeper relief of the icon format.',
-    sizes: ICON_SIZES, etsyBaseSizes: ICON_BASE_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
     reviews: ['etsy-estelle-2026-03-03'],
-    updated: '2026-09-21',
+    updated: '2026-12-16',
   },
   {
-    slug: 'divine-jesus-christ-icon', title: 'Christ Pantocrator icon', listingId: '1879773522',
+    slug: 'divine-jesus-christ-icon', title: 'Christ Pantocrator icon', listingId: '4579376840',
     summary: 'An arched relief icon of Christ holding a book, 15cm to 25cm, in a range of colours.',
     intro: 'Christ is shown in blessing with a book in hand, in the Pantocrator tradition. This icon shares its arched shape and sizes with the Virgin Mary icon.',
-    sizes: ICON_SIZES, etsyBaseSizes: ICON_BASE_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
-    updated: '2026-09-21',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    updated: '2026-12-16',
   },
   {
     slug: 'virgin-mary-and-jesus-icon', title: 'Virgin Mary and Jesus icon', listingId: '1879771208',
     summary: 'An arched relief icon of the Virgin Mary holding the infant Jesus, 15cm to 25cm.',
     intro: 'The Virgin Mary holds the infant Christ in an arched relief icon. It shares its shape and sizes with the Christ Pantocrator icon.',
-    sizes: MARY_ICON_SIZES, etsyBaseSizes: MARY_ICON_BASE_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
-    updated: '2026-09-26',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    updated: '2026-12-16',
   },
   {
     slug: 'saint-nicholas-the-wonderworker', title: 'Saint Nicholas the Wonderworker icon', listingId: '1879769792',
     summary: 'An arched relief icon of Saint Nicholas the Wonderworker, 15cm to 25cm, in a range of colours.',
     intro: 'Saint Nicholas shown in blessing, vested as a bishop. Part of the same arched icon range, so it matches the others in size, depth and finish if you are building a set.',
-    sizes: ICON_SIZES, etsyBaseSizes: ICON_BASE_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
-    updated: '2026-09-21',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    updated: '2026-12-16',
   },
   {
     slug: 'saint-paisios', title: 'Saint Paisios of Mount Athos icon', listingId: '4579336997',
     summary: 'An arched Orthodox icon of Saint Paisios of Mount Athos, 15cm to 25cm, in a range of colours.',
     intro: 'Saint Paisios stands in his monastic habit with hands folded, framed by an arch with Orthodox knotwork around the border.',
-    sizes: ICON_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
-    published: '2026-09-21', updated: '2026-09-21',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    published: '2026-09-21', updated: '2026-12-16',
   },
   {
     slug: 'saint-joseph-icon', title: 'Saint Joseph and the child Jesus icon', listingId: '4579357288',
     summary: 'An arched icon of Saint Joseph holding the child Jesus, 15cm to 25cm, in a range of colours.',
     intro: 'Saint Joseph holding the child Christ, a lily in his hand. The arch is cut deep enough to hold a shadow across the figures, which is what keeps the relief readable from across a room.',
-    sizes: ICON_SIZES, colours: ICON_COLOURS, enquiryRoute: 'bulk',
-    published: '2026-09-21', updated: '2026-09-21',
+    sizes: ICON_SIZES, etsyBaseSizes: ICON_INVENTORY, colours: ICON_COLOURS, enquiryRoute: 'bulk',
+    published: '2026-09-21', updated: '2026-12-16',
   },
   {
     slug: 'st-gabriel-icon-bonbonniere', title: 'Personalised Saint Gabriel icon bonbonniere', listingId: '4544225986',
     summary: '15cm Saint Gabriel icon favours for weddings and baptisms, sold in sets of five with optional text and boxing.',
     intro: 'A 15cm Saint Gabriel icon made as a guest favour. Add a name or date to the base if you wish. Choose an individual clear box with a gold or silver base and ribbon, or order the set unboxed.',
     // Sold in fives. Etsy has no minimum order quantity, so the set is the unit.
-    sizes: [
-      { label: '15cm, no box, set of 5', price: 100 }, { label: '15cm, boxed with ribbon, set of 5', price: 150 },
-    ],
+    sizes: ICON_PACKS, etsyBaseSizes: ICON_INVENTORY,
     colours: MICHAEL_BONBONNIERE_COLOURS,
     finishes: ['Light Blue', 'Light Pink', 'Light Green', 'Grey', 'Dark Blue', 'Dark Green', 'White', 'Black'],
     enquiryRoute: 'bulk', bulkFirst: true, soldAsSet: true,
@@ -163,9 +149,9 @@ export const products: Product[] = [
     slug: 'saint-peter-keeper-of-keys', title: 'Saint Peter “Keeper of Keys” statue', listingId: '1891536208',
     summary: 'Saint Peter holding the keys of heaven, 3D printed in Sydney from 15cm to 30cm in a range of colours.',
     intro: 'Saint Peter shown holding the keys, the emblem of his role as gatekeeper. A steady, upright composition that reads well on a shelf or altar table, and one that suits a confirmation or a parish gift.',
-    sizes: [{ label: '15cm', price: 25 }, { label: '20cm', price: 60 }, { label: '25cm', price: 85 }, { label: '30cm', price: 110 }],
+    sizes: [{ label: '15cm', price: 25 }, { label: '20cm', price: 55 }, { label: '25cm', price: 85 }, { label: '30cm', price: 110 }],
     colours: STATUE_COLOURS, enquiryRoute: 'bulk',
-    updated: '2026-09-21',
+    updated: '2026-12-16',
   },
   {
     slug: 'saint-dominic-de-guzman-statue', title: 'Saint Dominic de Guzmán statue', listingId: '1887372006',
@@ -179,9 +165,9 @@ export const products: Product[] = [
     slug: 'immaculate-mary-statue', title: 'Immaculate Mary statue, defeating the serpent', listingId: '1901591525',
     summary: 'The Virgin Mary standing victorious over the serpent, 15cm to 30cm in a range of colours.',
     intro: 'The Virgin Mary stands over the serpent with hands open, in the Immaculate Conception tradition. Choose a 15cm to 30cm size and a colour.',
-    sizes: [{ label: '15cm', price: 25 }, { label: '20cm', price: 60 }, { label: '25cm', price: 75 }, { label: '30cm', price: 95 }],
+    sizes: [{ label: '15cm', price: 25 }, { label: '20cm', price: 55 }, { label: '25cm', price: 75 }, { label: '30cm', price: 95 }],
     colours: STATUE_COLOURS, enquiryRoute: 'bulk',
-    updated: '2026-09-21',
+    updated: '2026-12-16',
   },
   {
     slug: 'saint-anthony-of-padua-statue', title: 'Saint Anthony of Padua statue', listingId: '4579346739',
@@ -204,16 +190,16 @@ export const products: Product[] = [
     slug: 'first-tooth-favour-tag', title: 'Personalised first tooth favour tag', listingId: '4579373618',
     summary: 'Two-colour tooth-shaped favour tags for a first tooth celebration, with optional name text. Sets from five.',
     intro: 'A tooth-shaped tag to tie to a jar, favour box or snoubar bag. Choose the base and trim colours, and add a name if you wish.',
-    sizes: [{ label: 'Set of 5', price: 20 }, { label: 'Set of 10', price: 40 }, { label: 'Set of 20', price: 80 }, { label: 'Set of 50', price: 200 }],
+    sizes: [{ label: 'Set of 5', price: 20 }, { label: 'Set of 10', price: 38 }, { label: 'Set of 20', price: 72 }, { label: 'Set of 50', price: 170 }],
     colours: ['White', 'Beige', 'Pink', 'Blue', 'Purple', 'Gold'],
     enquiryRoute: 'bulk', bulkFirst: true, soldAsSet: true,
-    published: '2026-09-21', updated: '2026-09-21',
+    published: '2026-09-21', updated: '2026-12-16',
   },
   {
     slug: 'pantocrator-icon-bonbonniere', title: 'Personalised Christ Pantocrator icon bonbonniere', listingId: '4579376840',
     summary: 'A 15cm Christ Pantocrator icon favour with optional base text and boxing. Sold in sets of five.',
     intro: 'A 15cm Christ Pantocrator icon made as a baptism or christening favour. Add a name to the base if you wish. Choose an individual clear box with a gold or silver base and ribbon, or order the set unboxed.',
-    sizes: [{ label: '15cm, no box, set of 5', price: 100 }, { label: '15cm, boxed with ribbon, set of 5', price: 150 }],
+    sizes: ICON_PACKS, etsyBaseSizes: ICON_INVENTORY,
     colours: BONBONNIERE_COLOURS,
     enquiryRoute: 'bulk', bulkFirst: true, soldAsSet: true,
     published: '2026-09-21', updated: '2026-09-26',
@@ -222,7 +208,7 @@ export const products: Product[] = [
     slug: 'saint-elias-icon-bonbonniere', title: 'Personalised Saint Elias icon bonbonniere', listingId: '4579364231',
     summary: 'A 15cm Saint Elias icon favour for baptisms and name days. Sold in sets of five, boxed or unboxed.',
     intro: 'Saint Elias shown raising a sword in an arched icon. Add a name to the base if you wish. Each favour is 15cm high; choose individual clear boxes with a gold or silver base and ribbon, or order the set unboxed.',
-    sizes: [{ label: '15cm, no box, set of 5', price: 100 }, { label: '15cm, boxed with ribbon, set of 5', price: 150 }],
+    sizes: ICON_PACKS, etsyBaseSizes: ICON_INVENTORY,
     colours: BONBONNIERE_COLOURS,
     enquiryRoute: 'bulk', bulkFirst: true, soldAsSet: true,
     published: '2026-09-21', updated: '2026-09-26',
