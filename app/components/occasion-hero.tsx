@@ -6,18 +6,18 @@ import styles from './occasion-hero.module.css';
 
 const panels = [
   {
-    label: 'Sydney', detail: 'Custom & wholesale', title: 'Bulk 3D printing,', emphasis: 'made personal.',
-    text: 'Custom products, branded merchandise, collectibles and personalised keepsakes. Designed and 3D printed in Sydney for businesses, retailers and events across Australia.',
-    action: 'Scroll to print', next: .54,
+    label: 'Made in Sydney', detail: 'Custom & wholesale', title: 'Bulk 3D printing,', emphasis: 'made personal.',
+    text: 'Custom products, branded merchandise and event favours for businesses and families across Australia.',
+    action: 'See it print', next: .54,
   },
   {
     label: 'In the studio', detail: 'Printing', title: 'Layer by', emphasis: 'layer.',
-    text: 'Compare the sculpture in matte ivory and satin gold. For logos or designs with more than one colour, we also offer colour printing.',
+    text: 'Try matte ivory or satin gold on the sculpture. We also print in colour for logos and custom designs.',
     action: 'Finish print', next: .915,
   },
   {
     label: 'Made in Sydney', detail: 'The finished piece', title: 'Ready to', emphasis: 'give.',
-    text: 'Choose a single design for a wholesale run or add a different name to each gift. We can include boxes, tags and ribbons.',
+    text: 'Repeat one design for a wholesale run or add a different name to each gift. Ask us about boxes and ribbon.',
     action: 'View range', next: 1,
   },
 ];
@@ -61,6 +61,7 @@ export default function OccasionHero() {
     const image = picture.current!;
     const surface = canvas.current!;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = window.matchMedia('(max-width: 760px)');
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const lifetime = new AbortController();
     const signal = lifetime.signal;
@@ -82,7 +83,9 @@ export default function OccasionHero() {
       return img;
     }
     function stills(p: number) {
-      const index = Math.round(p * 120);
+      // On phones the fallback needs fewer distinct images for the shorter scroll.
+      const stride = mobile.matches ? 2 : 1;
+      const index = Math.round(p * 120 / stride) * stride;
       const selected = finish.current;
       const url = framePath(selected, index);
       if (url === wanted) return;
@@ -112,8 +115,9 @@ export default function OccasionHero() {
         if (wanted === url) wanted = '';
       });
       if (motion.matches || saveData) return;
-      for (let j = 1; j <= 3; j++) {
-        const next = index + j * direction;
+      const ahead = mobile.matches ? 1 : 3;
+      for (let j = 1; j <= ahead; j++) {
+        const next = index + j * direction * stride;
         if (next >= 0 && next <= 120) prepare(framePath(finish.current, next)).decode().catch(() => {});
       }
     }
@@ -189,12 +193,13 @@ export default function OccasionHero() {
       paint(target);
     }
 
-    let loading = false;
+    let loading = false, supported: boolean | undefined;
     async function upgrade() {
       if (signal.aborted || motion.matches || saveData || loading || scene) return;
       loading = true;
       try {
-        if (!hardwareRendererAvailable()) return;
+        supported ??= hardwareRendererAvailable();
+        if (!supported) return;
         preloadPrinterAssets();
         const { createPrintScene } = await import('./occasion-scene');
         if (signal.aborted || motion.matches) return;
@@ -219,26 +224,38 @@ export default function OccasionHero() {
       }
     }
 
-    let deferred = 0;
+    let deferred = 0, inView = false;
+    function scheduleUpgrade() {
+      if (!inView || document.hidden || scene || loading || supported === false || motion.matches || saveData) return;
+      cancelAnimationFrame(deferred);
+      deferred = requestAnimationFrame(() => { deferred = requestAnimationFrame(upgrade); });
+    }
     function preference() {
       const enabled = !motion.matches && !saveData;
       setAnimated(enabled);
       if (!enabled) fallback();
       layout();
-      if (enabled) deferred = requestAnimationFrame(() => { deferred = requestAnimationFrame(upgrade); });
+      if (enabled) scheduleUpgrade();
     }
     controller.current = {
       refresh: () => paint(position),
       jump: next => window.scrollTo({ top: start + span * next, behavior: 'smooth' }),
     };
     preference();
+    // Visitors following a section link can skip the 3D bundle until they reach the printer.
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) scheduleUpgrade();
+      else cancelAnimationFrame(deferred);
+    });
+    visibility.observe(pin);
     const resize = new ResizeObserver(layout);
     resize.observe(section);
     resize.observe(pin);
     resize.observe(surface.parentElement!);
     document.fonts.ready.then(layout);
     window.addEventListener('scroll', queue, { passive: true, signal });
-    document.addEventListener('visibilitychange', layout, { signal });
+    document.addEventListener('visibilitychange', () => { layout(); scheduleUpgrade(); }, { signal });
     motion.addEventListener('change', preference, { signal });
     surface.addEventListener('webglcontextlost', fallback, { signal });
     return () => {
@@ -246,6 +263,7 @@ export default function OccasionHero() {
       controller.current = null;
       cancelAnimationFrame(raf);
       cancelAnimationFrame(deferred);
+      visibility.disconnect();
       resize.disconnect();
       scene?.dispose();
       cache.clear();
@@ -264,14 +282,14 @@ export default function OccasionHero() {
     controller.current?.jump(panels[chapter].next);
   }
 
-  return <section id="feature" ref={root} className={styles.feature} data-animated={animated} aria-label="Watch the sculpture take shape">
+  return <section id="feature" ref={root} className={styles.feature} data-animated={animated} data-chapter={chapter} aria-label="Watch the sculpture take shape">
     <div className={styles.pin} ref={sticky}>
       <div className={styles.intro}>
         <div className={styles.panels}>
           {panels.map((panel, i) => {
             const Heading = i === 0 ? 'h1' : 'h2';
             return <article key={panel.title} aria-hidden={i !== chapter}>
-              <div className={styles.kicker}><i />{panel.label} &nbsp; / &nbsp; {panel.detail}</div>
+              <div className={styles.kicker}><i />{panel.label}<span>/ &nbsp; {panel.detail}</span><i /></div>
               <Heading>{panel.title} <br /><em>{panel.emphasis}</em></Heading>
               <p>{panel.text}</p>
             </article>;
@@ -281,7 +299,7 @@ export default function OccasionHero() {
           <a className={styles.cta} href="/enquiry?route=supply">Get a bulk quote <Arrow /></a>
           <a className={styles.step} href="#occasions" onClick={proceed}>{animated ? panels[chapter].action : 'View range'} <Arrow down /></a>
         </div>
-        <div className={styles.fine}>{chapter === 2 ? <a href={'/products/saint-michael-statue' + (gold ? '' : '?finish=ivory') + '#statues'}>Explore Saint Michael in 360° ↗</a> : <>From 10 pieces <b>·</b> <a href="/pages/wholesale">Bulk &amp; wholesale orders ↗</a></>}</div>
+        <div className={styles.fine}>{chapter === 2 ? <a href={'/products/saint-michael-statue' + (gold ? '' : '?finish=ivory') + '#statues'}>Explore Saint Michael in 360° ↗</a> : <>From 10 pieces <b>·</b> <a href="/pages/wholesale">Bulk &amp; wholesale orders ↗</a><span>Free design mockup</span></>}</div>
         <a className={styles.explore} href="#occasions"><Arrow down />Explore by occasion</a>
       </div>
       <figure className={styles.stage}>
@@ -290,8 +308,8 @@ export default function OccasionHero() {
           <canvas ref={canvas} aria-hidden="true" hidden />
         </div>
         <div className={styles.finishes} role="group" aria-label="Sculpture finish">
-          <button type="button" aria-pressed={!gold} onClick={() => selectFinish(false)}>Matte ivory</button>
-          <button type="button" aria-pressed={gold} onClick={() => selectFinish(true)}>Satin gold</button>
+          <button type="button" title="Matte ivory" aria-pressed={!gold} onClick={() => selectFinish(false)}>Matte ivory</button>
+          <button type="button" title="Satin gold" aria-pressed={gold} onClick={() => selectFinish(true)}>Satin gold</button>
         </div>
         <figcaption>
           <span ref={phase}>Printing</span><span className={styles.track}><i ref={progress} /></span><span ref={percent}>26%</span>

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { services } from '../../../content/services';
+import { quickQuoteFor, services } from '../../../content/services';
 import { projects } from '../../../content/projects';
 import { guides } from '../../../content/guides';
 import { testimonials } from '../../../content/testimonials';
@@ -7,14 +7,13 @@ import { SOURCE_LABELS } from '../../../content/types';
 import workMedia from '../../../content/work-media.json';
 import productMedia from '../../../content/product-media.json';
 import { CONTACT, GBP_URL, SITE_URL, pageMetadata } from '../../../lib/site';
-import type { EnquiryRoute } from '../../../lib/enquiry';
 import { reviewedBusiness } from '../../../lib/reviews';
 import Breadcrumbs from '../../components/breadcrumbs';
 import WorkGrid from '../../components/work-grid';
 import ExampleGrid from '../../components/example-grid';
 import GuideGrid from '../../components/guide-grid';
 import MockupNote from '../../components/mockup-note';
-import EnquiryForm from '../../components/enquiry-form';
+import EnquiryForm, { DetailedEnquiryLink } from '../../components/enquiry-form';
 import StudioRange from '../../components/studio-range';
 import BatchPreview from '../../components/batch-preview';
 import OrderHighlights from './order-highlights';
@@ -77,7 +76,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   if (!service) notFound();
   const about = slug === 'about';
   const heading = service.heading ?? service.title;
-  const route = (service.route ?? 'bulk') as EnquiryRoute;
+  const quick = quickQuoteFor(service);
   const enquiry = '/enquiry' + (service.route ? '?route=' + service.route : '');
   // Content lists slugs and ids in display order, so keep that order rather than the source arrays'.
   const work = (service.work ?? []).flatMap(item => projects.filter(project => project.slug === item));
@@ -96,7 +95,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   };
   const jsonLd = <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reviews.length ? [schema, reviewedBusiness(reviews)] : schema).replace(/</g, '\\u003c') }}/>;
 
-  if (service.quote && photo) {
+  if (quick && service.quote && photo) {
     const quote = service.quote;
     const examples = service.examples?.filter(item => !('todo' in item) && item.label !== 'For a church wedding');
     const next = (relatedServices[slug] ?? []).flatMap(key => services.filter(item => item.slug === key));
@@ -112,8 +111,18 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <Breadcrumbs items={[{ name: 'Services', path: '/services' }, { name: heading, path: '/pages/' + slug }]}/>
             <div className={styles.lead}>
               <div className={styles.headline}>
-                <p className={styles.eyebrow}>{service.eyebrow}</p>
+                <p className={styles.eyebrow}>Made in Sydney · Australia-wide delivery</p>
                 <h1>{serviceHeading(heading)}</h1>
+              </div>
+              <div className={styles.summary}>
+                <p>{service.intro}</p>
+                <div className={styles.actions}>
+                  {button}
+                  {service.crossLink
+                    ? <a className={styles.crossLink} href={service.crossLink.href}>{service.crossLink.text} <span aria-hidden="true">{service.crossLink.href.startsWith('#') ? '↓' : '→'}</span></a>
+                    : <a className={styles.phone} href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a>}
+                </div>
+                <p className={styles.mockup}>Free design mockup with your quote</p>
               </div>
               <figure className={styles.feature}>
                 <img src={photo.src} srcSet={`${photo.smallSrc} ${photo.smallWidth}w, ${photo.src} ${photo.width}w`}
@@ -124,11 +133,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   : renders[slug] ? <figcaption className={styles.render}>Studio render</figcaption>
                   : service.hero && <figcaption><a href={service.hero.href}>{service.hero.caption} <span aria-hidden="true">↗</span></a></figcaption>}
               </figure>
-              <div className={styles.summary}>
-                <p>{service.intro}</p>
-                <div className={styles.actions}>{button}<a className={styles.phone} href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a></div>
-                {service.crossLink && <a className={styles.crossLink} href={service.crossLink.href}>{service.crossLink.text} <span aria-hidden="true">{service.crossLink.href.startsWith('#') ? '↓' : '→'}</span></a>}
-              </div>
             </div>
             {service.highlights && <OrderHighlights items={service.highlights}/>}
           </div>
@@ -137,13 +141,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <section className={styles.quote} id="quote" aria-labelledby="service-quote-title">
           <div className={styles.frame}>
             <div className={styles.quoteIntro}>
-              <p className={styles.eyebrow}>Enquire with our Sydney studio</p>
+              <p className={styles.eyebrow}>No 3D file needed</p>
               <h2 id="service-quote-title">{quote.heading}</h2>
               <p>{quote.text}</p>
-              <a className={styles.upload} href={'/enquiry?route=file&service=' + slug}>Start a detailed enquiry <span aria-hidden="true">↗</span></a>
+              <DetailedEnquiryLink className={styles.detailed} route={quick.route} service={slug}/>
             </div>
             <div className={styles.form}>
-              <EnquiryForm quick={{ route, service: slug, prompt: quote.prompt, dateLabel: quote.dateLabel, quantityLabel: quote.quantityLabel }}/>
+              <EnquiryForm quick={quick}/>
               <noscript><p>Please enable JavaScript to use this form, or email <a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a>.</p></noscript>
             </div>
             <div className={styles.contact}>

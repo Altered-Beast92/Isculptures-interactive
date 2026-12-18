@@ -16,18 +16,27 @@ const groups = [
   ] },
   { id: 'events', label: 'Weddings & events', links: [
     ['Wedding bonbonniere', 'Personalised favours for your guests', '/pages/wedding-bonbonniere'],
-    ['Christenings & baptisms', 'Boxed keepsakes and guest favours', '/pages/bonbonniere-custom'],
+    ['Religious keepsakes', 'Christenings, baptisms and First Holy Communion', '/pages/bonbonniere-custom'],
   ] },
 ] as const;
 
 export default function SiteNav() {
   const [open, setOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const landing = LANDING_PAGES.includes(pathname);
   useEffect(() => { setOpen(false); setOpenGroup(null); }, [pathname]);
+  // On phones the pinned printer already has a quote button. Keep one in reach after it leaves.
+  useEffect(() => {
+    const action = pathname === '/' && document.querySelector('#feature a[href^="/enquiry"]');
+    if (!action) return;
+    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), { rootMargin: '-64px 0px 0px' });
+    observer.observe(action);
+    return () => observer.disconnect();
+  }, [pathname]);
   useEffect(() => {
     if (!openGroup && !open) return;
     const outside = (event: Event) => {
@@ -43,13 +52,6 @@ export default function SiteNav() {
     };
   }, [openGroup, open]);
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search);
-    try {
-      if (!sessionStorage.getItem('isculptures-attribution') || query.has('utm_source')) {
-        const referrerHost = document.referrer ? new URL(document.referrer).hostname : '';
-        sessionStorage.setItem('isculptures-attribution', JSON.stringify({ referrerHost, campaign: { source: query.get('utm_source') || '', medium: query.get('utm_medium') || '', campaign: query.get('utm_campaign') || '' } }));
-      }
-    } catch { /* Attribution is optional when browser storage is unavailable. */ }
     // Delegated from the document so static product pages stay server-rendered: a click
     // handler on every buy button would make each of them a client component.
     const outboundClick = (event: MouseEvent) => {
@@ -74,7 +76,7 @@ export default function SiteNav() {
     return () => window.removeEventListener('hashchange', legacy);
   }, []);
   const closeGroup = (id: string) => { setOpenGroup(null); document.getElementById('nav-toggle-' + id)?.focus(); };
-  return <header className="studio-header">
+  return <header className="studio-header" data-home-hero={pathname === '/' && !pastHero}>
     <nav aria-label="Main navigation" onKeyDown={event => {
       if (event.key !== 'Escape') return;
       if (openGroup) closeGroup(openGroup);

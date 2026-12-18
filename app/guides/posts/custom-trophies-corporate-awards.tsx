@@ -123,7 +123,7 @@ export default function CustomTrophiesCorporateAwards() {
         and wording, your logo and your brand colours. A reference photo of a trophy you like helps more than a paragraph
         describing one. Our <a href="/guides/bulk-3d-printing-quote-checklist">quote checklist</a> lists everything worth
         including, and you can send it through the{' '}
-        <a href="/enquiry?route=bulk">event and bulk order enquiry form</a>. We will come back with design options, pricing
+        <a href="/enquiry?route=supply">business enquiry form</a>. We will come back with design options, pricing
         and timing.
       </p>
     </>

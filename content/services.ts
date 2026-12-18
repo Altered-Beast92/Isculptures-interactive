@@ -1,4 +1,6 @@
-export type Service = { slug: string; published?: string; updated?: string; title: string; description: string; eyebrow: string; intro: string; sections: { title: string; text: string; points?: string[] }[]; cta: string; route?: string;
+import type { EnquiryRoute } from '../lib/enquiry';
+
+export type Service = { slug: string; published?: string; updated?: string; title: string; description: string; eyebrow: string; intro: string; sections: { title: string; text: string; points?: string[] }[]; cta: string; route?: EnquiryRoute;
   /** Visible H1 when the search title is kept short enough to show in full. */
   heading?: string;
   /** Short, confirmed facts for the page's quick-facts panel. */
@@ -13,42 +15,55 @@ export type Service = { slug: string; published?: string; updated?: string; titl
   /** Replaces a related guide's card photo on this page only, keyed by guide slug, when the guide's own
    *  cover would break the page's photo rules. The guide page keeps its cover. */
   guideCovers?: Record<string, { source: 'work' | 'product'; key: string }>;
-  /** A small link under the heading, for visitors who landed on the wrong page. */
+  /** Optional secondary action beside the main quote button. */
   crossLink?: { text: string; href: string };
   /** Examples in display order. `todo` marks a photo still to come: it shows only in development. */
   examples?: ({ work: string; summary?: string; label?: string } | { product: string; summary?: string; label?: string } | { todo: string })[];
   /** Page-specific copy for the short enquiry form. */
-  quote?: { heading: string; text: string; prompt: string; dateLabel: string; quantityLabel: string };
+  quote?: { heading: string; text: string; prompt: string; dateLabel: string; dateField?: 'eventDate'; quantityLabel: string };
   /** Short questions and answers, shown in place of "Before you get in touch". */
   faq?: { question: string; answer: string; link?: { text: string; href: string } }[] };
+
+/** Send the same prompts to the short and detailed forms without bundling the catalogue. */
+export function quickQuoteFor({ slug, route, quote }: Service) {
+  if (!route || !quote) return;
+  const { prompt, quantityLabel, dateLabel, dateField } = quote;
+  return { service: slug, route, prompt, quantityLabel, dateLabel, dateField };
+}
+
 /** Custom pieces, as the owner confirmed them in December 2026. */
 export type Highlight = {
   icon: 'price' | 'layers' | 'time' | 'compare' | 'delivery' | 'sample' | 'colour' | 'approval' | 'gift';
   label: string;
   value: string;
 };
+const LEAD_TIME: Highlight = { icon: 'time', label: 'After design approval', value: 'At least 2 weeks' };
 const CUSTOM_PRICING: Highlight[] = [
   { icon: 'price', label: 'Custom designs', value: 'From AU$20 each' },
   { icon: 'layers', label: 'Minimum order', value: '10 custom pieces' },
-  { icon: 'time', label: 'After design approval', value: 'Allow 2 weeks' },
+  LEAD_TIME,
 ];
+const FAVOUR_PACKAGING = {
+  label: 'Gift packaging',
+  value: 'Individual clear gift boxes and ribbon are available. We’ll confirm the packaging and any costs in your quote.',
+};
 export const services: Service[] = [
   {
-    slug: 'wholesale', updated: '2026-12-14', route: 'supply',
+    slug: 'wholesale', updated: '2026-12-18', route: 'supply',
     title: 'Bulk & wholesale 3D printing Sydney',
     heading: 'Bulk & wholesale 3D printing',
     description: 'Sydney bulk 3D printing for brands, retailers and wholesalers. Compare two quantities for custom gifts, collectibles, souvenirs and more, delivered Australia-wide.',
     eyebrow: 'BULK & WHOLESALE',
-    intro: 'Turn your design into retail stock, branded merchandise or event keepsakes. Our Sydney studio prints custom batches for businesses, retailers and wholesalers across Australia.',
+    intro: 'Stock your shop or promote your brand with custom collectibles and merchandise in batches from 10 pieces.',
     cta: 'Get a bulk quote',
-    crossLink: { text: 'Explore what we print', href: '#range' },
+    crossLink: { text: 'View range', href: '#range' },
     highlights: [
       { icon: 'layers', label: 'Custom batches', value: 'From 10 pieces' },
-      { icon: 'compare', label: 'Price per piece', value: 'Compare two quantities' },
-      { icon: 'delivery', label: 'Printed in Sydney', value: 'Australia-wide delivery' },
+      { icon: 'compare', label: 'Unit cost', value: 'Compare two quantities' },
+      LEAD_TIME,
     ],
     facts: [
-      { label: 'Starting point', value: 'Sketch, product photo or 3D file' },
+      { label: 'Starting point', value: 'An idea, sketch, product photo or 3D file' },
       { label: 'Options', value: 'Logos, colour printing and individual packaging' },
       { label: 'Your quote', value: 'Unit cost, design work, freight and timing' },
     ],
@@ -59,8 +74,8 @@ export const services: Service[] = [
     ],
     quote: {
       heading: 'Get a wholesale quote',
-      text: 'Tell us what you need for your shop, brand or event. Enter two quantities to compare unit prices. We’ll include a free design mockup with your quote.',
-      prompt: 'What’s the product, rough size and finish? For example, a 9 cm mascot with our logo, priced at 50 and 100 pieces.',
+      text: 'Describe what you need for your shop, brand or event. Add two quantities to compare the cost per piece.',
+      prompt: 'For example, a 9 cm mascot with our logo on the base. Please compare 50 and 100 pieces.',
       dateLabel: 'Needed by', quantityLabel: 'Order quantity',
     },
     faq: [
@@ -73,23 +88,22 @@ export const services: Service[] = [
     reviews: ['google-richard-bailey', 'google-anthony-ngo'],
   },
   {
-    slug: 'ongoing-supply', updated: '2026-12-14', route: 'supply',
+    slug: 'ongoing-supply', updated: '2026-12-18', route: 'supply',
     title: 'Contract 3D printing & ongoing supply',
     heading: 'Contract 3D printing & repeat orders',
     description: 'Outsource repeat 3D printing to our Sydney studio. Start with a pilot batch, agree on specifications and plan deliveries across Australia.',
     eyebrow: 'B2B · ONGOING SUPPLY',
-    intro: 'Need the same product month after month? Approve a pilot batch, agree on the details and plan regular deliveries from our Sydney studio.',
-    cta: 'Get a pilot quote',
-    crossLink: { text: 'Just one run? Compare bulk quantities', href: '/pages/wholesale' },
+    intro: 'Keep your shop or business stocked with regular runs of the same product. Start with a pilot batch and schedule reorders around sales.',
+    cta: 'Get a pilot batch quote',
     highlights: [
       { icon: 'sample', label: 'First run', value: 'Pilot batch' },
-      { icon: 'approval', label: 'Repeat orders', value: 'Agreed specifications' },
+      { icon: 'time', label: 'After pilot approval', value: 'Lead time quoted' },
       { icon: 'delivery', label: 'Ongoing supply', value: 'Scheduled deliveries' },
     ],
     facts: [
       { label: 'Planning', value: 'Batch size, annual demand and first delivery' },
       { label: 'Reorders', value: 'Approved file version, material and finish' },
-      { label: 'Dispatch', value: 'From Sydney to destinations across Australia' },
+      { label: 'Dispatch', value: 'Delivery dates and freight agreed in writing' },
     ],
     sections: [
       { title: 'Share your forecast', text: 'Tell us how many pieces you need for the first delivery and how often you expect to reorder. If demand changes around a launch or holiday season, include your busiest month so we can check capacity.' },
@@ -98,12 +112,12 @@ export const services: Service[] = [
     ],
     quote: {
       heading: 'Plan your first delivery',
-      text: 'Rough figures are enough to start. We’ll check capacity and quote the pilot and repeat batches separately.',
-      prompt: 'What are you making and how often will you need it? Include any seasonal peaks or checks needed before approval.',
+      text: 'Rough quantities are fine. We’ll check capacity and quote the pilot and repeat batches separately.',
+      prompt: 'What product do you need? For example, branded desk figures every month, with a larger run before Christmas.',
       dateLabel: 'First delivery', quantityLabel: 'Pieces per order',
     },
     faq: [
-      { question: 'What do you need to quote outsourced 3D printing?', answer: 'Send the current model or a dimensioned sketch, your preferred finish and the quantity per order. A rough annual forecast helps us check whether the work fits our production schedule.' },
+      { question: 'What do you need to quote outsourced 3D printing?', answer: 'Start with a description of the product. Rough dimensions, a preferred finish and an estimate of annual demand help us check capacity. If you already have a model or sketch, you can attach it.' },
       { question: 'Can we start with one batch?', answer: 'Yes. You can review the pilot before discussing a regular schedule. If you only need a single production run, ask for bulk pricing.', link: { text: 'Compare bulk quantities', href: '/pages/wholesale' } },
       { question: 'How do we keep repeat orders consistent?', answer: 'Agree on the approved sample, file version, material, colour, packaging and acceptance checks. Include your previous order reference with any changes so we can confirm the right version.' },
       { question: 'Do you work with purchase orders or confidentiality agreements?', answer: 'Tell us about purchase orders, supplier onboarding or a proposed NDA before sharing confidential files. We’ll review the requirements with you before accepting the job.' },
@@ -151,83 +165,118 @@ export const services: Service[] = [
     reviews: ['google-anthony-ngo', 'google-hydrion-admin'],
   },
   {
-    slug: 'events-custom-gifts', updated: '2026-12-14', route: 'bulk',
+    slug: 'events-custom-gifts', updated: '2026-12-18', route: 'supply',
     title: 'Corporate event gifts & merchandise',
-    heading: 'Branded corporate gifts & event merchandise',
+    heading: 'Corporate gifts & event merchandise',
     description: 'Custom corporate event gifts made in Sydney with your logo, brand colours and guest names. Get a quote for a conference, product launch or staff celebration.',
     eyebrow: 'CORPORATE EVENTS',
-    intro: 'Put your logo on every gift. We print matching sets for conferences, product launches and staff events, with the option to add a different name to each piece.',
-    cta: 'Get an event quote',
+    intro: 'We 3D print conference giveaways, product replicas and staff gifts with your logo, brand colours or a different name on each piece.',
+    cta: 'Get a corporate gift quote',
     highlights: CUSTOM_PRICING,
     facts: [
       { label: 'Personalisation', value: 'Logos, guest names and brand colours' },
       { label: 'Packing', value: 'Boxed individually or packed by table' },
-      { label: 'Delivery', value: 'Australia-wide from Sydney' },
+      { label: 'Orders of 50 or more', value: 'Allow at least 3 weeks' },
     ],
     sections: [
-      { title: 'Choose a gift for your guests', text: 'Turn a campaign mascot into a desk figure, give conference delegates a miniature product or mark a team milestone with a personalised keepsake. Send a photo or a sketch to start.' },
+      { title: 'Choose a gift for your guests', text: 'Turn a campaign mascot into a desk figure, give conference delegates a miniature product or mark a team milestone with a personalised keepsake. A description, photo or sketch is enough to start.' },
       { title: 'Check the branding', text: 'Share your logo, colour references and wording. We’ll show you how they fit on the piece in a design mockup. If every guest gets their own name, we’ll ask for the final spelling before printing.' },
       { title: 'Plan the handover', text: 'Tell us when your venue needs the order and how you’ll hand out the gifts. We can quote individual boxes for a registration desk or sort a batch by table for a seated event.' },
     ],
     quote: {
-      heading: 'Quote my event gifts',
-      text: 'Share your guest count and date. We’ll reply with a price, timing and a design mockup.',
-      prompt: 'What will guests take home? Include your logo placement, brand colours and any packaging ideas.',
-      dateLabel: 'Event date', quantityLabel: 'Number of gifts',
+      heading: 'Plan your event gifts',
+      text: 'Describe what you’d like guests to take home. We’ll check pricing and timing for your event.',
+      prompt: 'For example, miniature products in our brand colours with a logo on each base.',
+      dateLabel: 'Event date', dateField: 'eventDate', quantityLabel: 'Number of gifts',
     },
     reviews: ['google-richard-bailey', 'google-anthony-ngo'],
   },
-  { slug: 'wedding-bonbonniere', published: '2026-12-08', updated: '2026-12-14', title: 'Personalised wedding bonbonniere & favours', heading: 'Personalised wedding bonbonniere', description: 'Personalised wedding favours with your names and wedding date, boxed with ribbon and made in our Sydney studio. Delivered Australia-wide.', eyebrow: 'WEDDING BONBONNIERE', intro: 'Custom wedding favours and personalised wedding bonbonnieres made in our Sydney studio, boxed with ribbon and bearing your names and wedding date. Send your guest count and wedding date, and we’ll reply with a price and timing.', sections: [],
-  cta: 'Get a wedding quote', route: 'bulk',
-  highlights: [
-    { icon: 'gift', label: 'Boxed roses with names', value: 'From AU$11 each' },
-    ...CUSTOM_PRICING,
-  ],
-  facts: [{ label: 'Names and wording', value: 'Embossed or printed in colour' }, { label: 'Delivery', value: 'Australia-wide from Sydney' }],
-  // The wedding guide's own cover is the baptism favours, and this page shows wedding photos only.
-  guideCovers: { 'personalised-wedding-bonbonniere': { source: 'work', key: 'pink-gift-box' } },
-  // The yellow roses photo (personalised-rose-sculpture, yellow-rose-sculptures) is a memorial order, not a
-  // wedding: every base reads "Our Co Pilot Dr Jana Matthews". Keep it off this page.
-  hero: { source: 'work', key: 'gift-boxes', href: '/work/personalised-gift-boxes', caption: 'Heart-shaped boxes with your wording' },
-  // Wedding photos only. The boxed favours with ribbon photo (event-favours) is left off: every base in it
-  // reads "Baptism of", so it sits on the christening page instead. The heart boxes are the main photo.
-  examples: [
-    { product: 'st-gabriel-icon-bonbonniere', label: 'For a church wedding', summary: 'Saint Gabriel icons boxed with pale blue ribbon, with personalised lettering on each base.' },
-    { work: 'personalised-boxed-keepsakes', label: 'For a church wedding', summary: 'Keepsakes in clear boxes, finished with a bow and a gold name tag.' },
-  ],
-  quote: { heading: 'Send your guest count and wedding date', text: 'Tell us your names as they should appear and roughly how many guests. We’ll reply with a price, timing and a design mockup.', prompt: 'Your names as they should appear, and what you have in mind: rose favours, a custom design, colours or boxing.', dateLabel: 'Wedding date', quantityLabel: 'Guest count or number of favours' },
-  faq: [
-    { question: 'How many should we order?', answer: 'Count by who takes one home. One per guest suits favours with each guest’s name; one per couple or household suits your names and date. Add a few spares and count the bridal party separately. Custom designs start at 10 pieces.', link: { text: 'Work it out with the guest-count maths in our wedding guide', href: '/guides/personalised-wedding-bonbonniere#guest-count-maths' } },
-    { question: 'What can you put on them?', answer: 'Your names and wedding date, a short line, or each guest’s name. Names and wording are embossed, raised from the surface as part of the print, or printed in a contrasting colour. Short wording reads best on a small base. Send the exact text, with spelling and capitals as they should appear, and you approve a mockup before anything is printed.' },
-    { question: 'How long does it take?', answer: 'Allow 2 weeks from design approval to delivery, and longer for a large batch. Count back from the day you need them, and leave a few days before the wedding to check them and hand them to your venue or stylist.' },
-    { question: 'Do they come boxed with ribbon?', answer: 'Yes. Each favour can be boxed one by one with ribbon, or the whole batch packed by table so your venue can set out each table’s favours without sorting them. Tell us your colours and we’ll confirm the box and ribbon in your quote.' },
-    { question: 'Do you deliver?', answer: 'We deliver Australia-wide from our Sydney studio, to you, your venue or your planner. If some favours are going to guests who can’t attend, we can pack and send them to individual addresses, with the cost quoted for your order.' },
-  ],
-  reviews: ['google-fadia-awad', 'google-richard-bailey'] },
-  { slug: 'bonbonniere-custom', updated: '2026-12-14', title: 'Christening & baptism bonbonniere and keepsakes', heading: 'Christening & baptism bonbonniere', description: 'Personalised christening and baptism bonbonniere and religious keepsakes, boxed with ribbon, made in Sydney and delivered Australia-wide.', eyebrow: 'CHRISTENINGS, BAPTISMS & KEEPSAKES', intro: 'Personalised christening and baptism bonbonniere (bomboniere) and religious keepsakes for family celebrations and parish events. Send us the name, the date and the style you have in mind, and we’ll work out how to make it.', sections: [
-    { title: 'Made for the day', text: 'We make saint figures, icons, religious keepsakes and custom favours. A name, the date or a short message can be added where the design has room for it.' },
-    { title: 'For families, godparents and parishes', text: 'Tell us your guest numbers, roughly how big you’d like each piece and the finish you have in mind. We’ll suggest materials and design options once we’ve seen your brief.' },
-    { title: 'Leave time to check the details', text: 'You check and approve every name, date and the final design before we print. Tell us about packaging and your delivery date when you enquire.' }
-  ], cta: 'Get a keepsake quote', route: 'bulk',
-  facts: [{ label: 'Boxing', value: 'Clear gift boxes with ribbon' }, { label: 'Personalisation', value: 'Names, dates or a short message' }, { label: 'Occasions', value: 'Christenings, baptisms and parish events' }],
-  highlights: CUSTOM_PRICING,
-  crossLink: { text: 'Planning a wedding? See wedding bonbonniere', href: '/pages/wedding-bonbonniere' },
-  hero: { source: 'product', key: 'st-gabriel-icon-bonbonniere', href: '/products/st-gabriel-icon-bonbonniere', caption: 'Saint Gabriel icon bonbonniere, boxed with ribbon' },
-  examples: [{ work: 'ribbon-finished-event-favours' }, { work: 'personalised-boxed-keepsakes' }, { work: 'commemorative-religious-icons' }],
-  quote: { heading: 'Send the date and how many you need', text: 'Tell us the name as it should appear and the style you like. We’ll reply with a price, timing and a design mockup.', prompt: 'The name and wording as they should appear, and the style you like: a saint, an icon, a cross or something else.', dateLabel: 'Christening or baptism date', quantityLabel: 'Guest count or number of favours' },
-  reviews: ['google-fadia-awad', 'google-john', 'judgeme-anthony-j'] },
   {
-    slug: 'trophies-awards', published: '2026-11-29', updated: '2026-12-14', route: 'bulk',
+    slug: 'wedding-bonbonniere', published: '2026-12-08', updated: '2026-12-18', route: 'bulk',
+    title: 'Personalised wedding bonbonniere & favours',
+    heading: 'Personalised wedding bonbonniere',
+    description: 'Wedding favours made in Sydney with your names and wedding date. Choose boxed roses or a custom design. Australia-wide delivery.',
+    eyebrow: 'WEDDING BONBONNIERE',
+    intro: 'Give each guest a 3D printed rose, heart-shaped box or custom favour with your names and wedding date.',
+    sections: [],
+    cta: 'Get a wedding favour quote',
+    highlights: [
+      { icon: 'gift', label: 'Boxed roses with names', value: 'From AU$11 each' },
+      ...CUSTOM_PRICING,
+    ],
+    facts: [
+      { label: 'Names and wording', value: 'Embossed or printed in colour' },
+      FAVOUR_PACKAGING,
+      { label: 'Delivery', value: 'To you, your venue or your planner' },
+    ],
+    // The wedding guide's own cover is the baptism favours, and this page shows wedding photos only.
+    guideCovers: { 'personalised-wedding-bonbonniere': { source: 'work', key: 'pink-gift-box' } },
+    // The yellow roses photo (personalised-rose-sculpture, yellow-rose-sculptures) is a memorial order, not a
+    // wedding: every base reads "Our Co Pilot Dr Jana Matthews". Keep it off this page.
+    hero: { source: 'work', key: 'gift-boxes', href: '/work/personalised-gift-boxes', caption: 'Heart-shaped boxes with your wording' },
+    // Wedding photos only. The boxed favours with ribbon photo (event-favours) is left off: every base in it
+    // reads "Baptism of", so it sits on the christening page instead. The heart boxes are the main photo.
+    examples: [
+      { product: 'st-gabriel-icon-bonbonniere', label: 'For a church wedding', summary: 'Saint Gabriel icons boxed with pale blue ribbon, with personalised lettering on each base.' },
+      { work: 'personalised-boxed-keepsakes', label: 'For a church wedding', summary: 'Keepsakes in clear boxes, finished with a bow and a gold name tag.' },
+    ],
+    quote: {
+      heading: 'Plan your wedding favours',
+      text: 'Tell us what you’d like on each favour and if you’d like a box and ribbon. A rough guest count is fine.',
+      prompt: 'For example, ivory roses with our names and wedding date, in clear boxes with gold ribbon.',
+      dateLabel: 'Wedding date', dateField: 'eventDate', quantityLabel: 'Number of favours',
+    },
+    faq: [
+      { question: 'How many should we order?', answer: 'Count by who takes one home. One per guest suits favours with each guest’s name; one per couple or household suits your names and date. Add a few spares and count the bridal party separately. Custom designs start at 10 pieces.', link: { text: 'Work it out with the guest-count maths in our wedding guide', href: '/guides/personalised-wedding-bonbonniere#guest-count-maths' } },
+      { question: 'What can you put on them?', answer: 'Your names and wedding date, a short line, or each guest’s name. Names and wording are embossed, raised from the surface as part of the print, or printed in a contrasting colour. Short wording reads best on a small base. Send the exact text, with spelling and capitals as they should appear, and you approve a mockup before anything is printed.' },
+      { question: 'How long does it take?', answer: 'Allow at least 2 weeks from design approval to delivery. For 50 or more, allow at least 3 weeks and up to a month. Leave a few days before the wedding to check the favours and hand them to your venue or stylist.' },
+      { question: 'Is boxing included?', answer: 'The advertised price for boxed roses includes the clear box and ribbon. For custom favours, ask for individual boxes or packing by table. We’ll confirm your choice and any packaging costs in the quote.', link: { text: 'Delivery and packaging information', href: '/policies/shipping-policy' } },
+      { question: 'Do you deliver?', answer: 'We deliver Australia-wide from our Sydney studio, to you, your venue or your planner. If some favours are going to guests who can’t attend, we can pack and send them to individual addresses, with the cost quoted for your order.' },
+    ],
+    reviews: ['google-fadia-awad', 'google-richard-bailey'],
+  },
+  {
+    slug: 'bonbonniere-custom', updated: '2026-12-18', route: 'bulk',
+    title: 'Christening, baptism & First Holy Communion bonbonniere',
+    description: 'Personalised bonbonniere for christenings, baptisms and First Holy Communion. Made in Sydney for families and parishes, delivered Australia-wide.',
+    eyebrow: 'RELIGIOUS KEEPSAKES',
+    intro: 'We 3D print personalised religious keepsakes, from christening icons to First Holy Communion favours for a whole parish.',
+    cta: 'Get a bonbonniere quote',
+    sections: [],
+    facts: [
+      { label: 'Occasions', value: 'Christenings, baptisms, First Holy Communion and parish events' },
+      { label: 'Personalisation', value: 'A name, ceremony date or short message, depending on the design' },
+      FAVOUR_PACKAGING,
+    ],
+    highlights: CUSTOM_PRICING,
+    hero: { source: 'product', key: 'st-gabriel-icon-bonbonniere', href: '/products/st-gabriel-icon-bonbonniere', caption: 'Saint Gabriel icon with optional gift box' },
+    examples: [{ work: 'ribbon-finished-event-favours' }, { work: 'personalised-boxed-keepsakes' }, { work: 'commemorative-religious-icons' }],
+    quote: {
+      heading: 'Plan your keepsakes',
+      text: 'Tell us about the occasion and the style you like. We’ll suggest sizes and finishes and confirm timing for your event.',
+      prompt: 'For example, First Holy Communion favours with a small cross, a name and the ceremony date.',
+      dateLabel: 'Event date', dateField: 'eventDate', quantityLabel: 'Number of favours',
+    },
+    faq: [
+      { question: 'Can you personalise First Holy Communion bonbonnieres?', answer: 'Yes. Choose a saint, icon, cross or another design that matters to your family. We’ll show you how the name and date fit on the piece. You check the wording and approve the design before we print.' },
+      { question: 'Can we order favours for a parish or church event?', answer: 'Yes. Tell us roughly how many people are taking part and if each piece needs a different name. We can also discuss separate keepsakes for parents or godparents at a christening or baptism.' },
+      { question: 'What comes with a boxed set?', answer: 'Boxed icon sets include individual clear boxes and ribbon at the listed boxed price. For a custom order, tell us how you’d like the favours presented. We’ll confirm any packaging and freight costs in your quote.', link: { text: 'Delivery and packaging information', href: '/policies/shipping-policy' } },
+      { question: 'When should we order?', answer: 'Allow at least 2 weeks after design approval. For 50 or more pieces, allow at least 3 weeks and up to a month. Tell us when and where you need the favours delivered so we can check the timing.' },
+    ],
+    reviews: ['google-fadia-awad', 'google-john', 'judgeme-anthony-j'],
+  },
+  {
+    slug: 'trophies-awards', published: '2026-11-29', updated: '2026-12-18', route: 'supply',
     title: 'Custom corporate awards & 3D printed trophies',
     heading: 'Custom corporate awards & trophies',
     description: 'Order custom corporate awards and 3D printed trophies in matching sets. Add names, categories and logos. Made in Sydney and shipped Australia-wide.',
     eyebrow: 'AWARDS & TROPHIES',
-    intro: 'We 3D print matching trophies in Sydney for staff awards, industry presentations and club nights. Add your logo, the winner’s name and their award category to each piece.',
+    intro: 'We 3D print matching trophies for companies and clubs. Add your logo, the winner’s name and their award category to each piece.',
     cta: 'Get an awards quote',
     highlights: CUSTOM_PRICING,
     facts: [
       { label: 'Personalisation', value: 'Embossed lettering or colour printing' },
-      { label: 'Delivery', value: 'Australia-wide from Sydney' },
+      { label: 'Orders of 50 or more', value: 'Allow at least 3 weeks' },
     ],
     hero: { source: 'work', key: 'presentation-trophies', href: '/work/presentation-trophies', caption: 'Gold presentation trophies, printed and finished as one set', position: '50% 12%' },
     sections: [
@@ -236,10 +285,10 @@ export const services: Service[] = [
       { title: 'Plan for next year', text: 'For annual awards we can keep the approved design on file. Update the winners, categories or year while keeping the shape and finish consistent with the previous set.' },
     ],
     quote: {
-      heading: 'Quote my award set',
-      text: 'Send the number of trophies and the date of your presentation. We’ll reply with a price, timing and a design mockup.',
-      prompt: 'Which categories do you need? Tell us about the wording, logo, colours and the number of awards per category.',
-      dateLabel: 'Presentation date', quantityLabel: 'Number of awards',
+      heading: 'Plan your awards',
+      text: 'Tell us about your presentation. We can quote from categories and quantities while you decide on winners.',
+      prompt: 'For example, gold trophies with our logo for three categories. We’ll send names later.',
+      dateLabel: 'Presentation date', dateField: 'eventDate', quantityLabel: 'Number of awards',
     },
     reviews: ['google-caleb-avery'],
   },

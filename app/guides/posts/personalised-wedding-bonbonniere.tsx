@@ -4,10 +4,9 @@ export default function PersonalisedWeddingBonbonniere() {
   return (
     <>
       <p>
-        <strong>Short answer:</strong> a simple wedding bonbonniere is a small printed piece with your names or
-        date on it, set in a clear box with ribbon in your wedding colours. Pick the idea first, then decide whether it's one
-        per guest or one per couple, add a few spares, and count back from the day you need the boxes in your hands. Allow at
-        least two weeks, and up to a month for a larger batch.
+        A simple wedding bonbonniere is a small printed piece with your names or wedding date on it.
+        You can choose a clear box with ribbon in your wedding colours. Count one favour per guest or per couple and add a
+        few spares. Work back from the day you need them in hand, allowing at least two weeks and up to a month for a larger batch.
       </p>
 
       <h2>Six wedding bonbonniere ideas from our catalogue and gallery</h2>
@@ -121,8 +120,9 @@ export default function PersonalisedWeddingBonbonniere() {
         your hands, and leave a few days before the wedding to check them and hand them to your venue or stylist.
       </p>
       <p>
-        We can box each piece one by one, or pack the whole batch by table so your venue can set out each table's favours
-        without sorting them. We deliver Australia-wide from Sydney. If some favours are going to guests who can't attend, we
+        The boxed set prices above include individual clear gift boxes and ribbon. For custom orders, ask us for individual
+        boxes or packing by table. We’ll confirm the packaging and any costs in your quote.
+        We deliver Australia-wide from Sydney. If some favours are going to guests who can't attend, we
         can pack and send them to individual addresses, with the cost quoted for your order.
       </p>
       <p>

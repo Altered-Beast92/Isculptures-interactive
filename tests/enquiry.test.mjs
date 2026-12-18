@@ -16,7 +16,8 @@ globalThis.FixedLengthStream = class FixedLengthStream {
 const moduleUrl = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
 const compile = file => stripTypeScriptTypes(fs.readFileSync(file, 'utf8'));
 const validationUrl = moduleUrl(compile('lib/enquiry.ts'));
-const { validateEnquiry, validateFiles, validateSlots, MAX_FILE_BYTES, MAX_FILES } = await import(validationUrl);
+const { routeFromParams, validateEnquiry, validateFiles, validateSlots, MAX_FILE_BYTES, MAX_FILES } = await import(validationUrl);
+const { services } = await import(moduleUrl(compile('content/services.ts')));
 const handlerUrl = moduleUrl(compile('functions/api/enquiry.ts').replace('../../lib/enquiry.js', validationUrl));
 const { handleEnquiry, handleFile, handleAdmin, handleTicket, handleUpload, notify, sweep } = await import(handlerUrl);
 const { default: worker } = await import(moduleUrl(compile('server/enquiry-worker.ts').replace('../functions/api/enquiry.js', handlerUrl)));
@@ -62,6 +63,44 @@ function fakeFetch({ emailFails = false, verification = true, hostname = 'isculp
     return Response.json(emailFails ? { error: 'failed' } : { id: 'email-test' }, { status: emailFails ? 503 : 200 });
   };
 }
+test('explicit file links and category aliases take precedence over a landing page default', () => {
+  for (const [query, expected] of [
+    ['route=file&service=wholesale', 'file'], ['type=file', 'file'], ['type=idea', 'design'],
+    ['type=event', 'bulk'], ['route=bulk&type=business', 'bulk'], ['type=business', 'supply'],
+  ]) assert.equal(routeFromParams(new URLSearchParams(query), 'supply'), expected);
+  assert.equal(routeFromParams(new URLSearchParams('type=constructor')), null);
+  assert.equal(routeFromParams(new URLSearchParams('service=unknown')), null);
+});
+test('each advertised service accepts a brief, name and email with no file or order details', async () => {
+  const original = globalThis.fetch; globalThis.fetch = fakeFetch();
+  try {
+    const environment = env();
+    for (const [slug, route, dateField] of [
+      ['wholesale', 'supply', 'requiredBy'], ['ongoing-supply', 'supply', 'requiredBy'],
+      ['events-custom-gifts', 'supply', 'eventDate'], ['trophies-awards', 'supply', 'eventDate'],
+      ['wedding-bonbonniere', 'bulk', 'eventDate'], ['bonbonniere-custom', 'bulk', 'eventDate'],
+    ]) {
+      const service = services.find(item => item.slug === slug);
+      assert.equal(service.route, route, slug);
+      assert.equal(service.quote.dateField ?? 'requiredBy', dateField, slug);
+      const selected = routeFromParams(new URLSearchParams({ service: slug }), service.route);
+      assert.equal(selected, route);
+      const data = {
+        submissionId: crypto.randomUUID(), route: selected, consent: true,
+        brief: 'Please quote the design described here', contact: { name: 'Test Buyer', email: 'buyer@example.test' },
+        sourcePath: '/pages/' + slug, campaign: { source: 'google', medium: 'cpc', campaign: 'test' },
+      };
+      const { body: held } = await claim(environment, data.submissionId);
+      const result = await handleEnquiry(submit(data, held), environment);
+      assert.deepEqual(await result.json(), { ok: true, id: data.submissionId });
+      const record = await (await environment.ENQUIRIES.get('enquiries/' + data.submissionId + '/enquiry.json')).json();
+      assert.equal(record.route, route);
+      assert.equal(record.sourcePath, data.sourcePath);
+      assert.deepEqual(record.campaign, data.campaign);
+      assert.deepEqual(record.attachments, []);
+    }
+  } finally { globalThis.fetch = original; }
+});
 test('rejects malformed data, invalid quantities and missing consent', () => {
   assert.ok(validateEnquiry(null).errors.name);
   assert.ok(validateEnquiry(payload({ quantity: 0 })).errors.quantity);
@@ -78,7 +117,7 @@ test('rejects malformed data, invalid quantities and missing consent', () => {
   assert.ok(validateEnquiry(payload({ eventDate: '2027-02-30' })).errors.eventDate);
   assert.ok(validateEnquiry(payload({ eventDate: day(-30) })).errors.eventDate, 'an event date in the past is refused');
   assert.equal(validateEnquiry(payload({ eventDate: day(90) })).data.eventDate, day(90));
-  assert.equal(validateEnquiry(payload()).data.eventDate, '', 'the full form, which has no event date, still validates');
+  assert.equal(validateEnquiry(payload()).data.eventDate, '', 'an event date is optional');
   assert.ok(validateEnquiry(payload({ consent: false })).errors.consent);
   assert.equal(validateEnquiry(payload({ quantity: '', annualQuantity: '' })).data.quantity, null);
   assert.equal(validateEnquiry(payload({ route: 'file', quantity: 1 })).data.quantity, 1);

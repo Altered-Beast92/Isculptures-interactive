@@ -33,7 +33,7 @@ mailbox verification remain required; local tests simulate external services.
 - Placeholder reviews and fabricated projects removed. Ten supplied photographs now illustrate four real work galleries, linked from the homepage, service pages, navigation and sitemap.
 - Responsive WebP versions, descriptive alternative text, gallery metadata and a direct link to the studio Instagram profile. Source-to-output mapping is recorded in media-manifest.json.
 - Mobile navigation, direct contact links and lazy homepage-only printer animation.
-- Analytics integration hooks without an enabled analytics provider.
+- Google tag on production Vercel builds, Vercel Analytics and optional Microsoft Clarity. See [Measurement](#measurement).
 
 ## Configure before accepting online enquiries
 
@@ -93,9 +93,27 @@ Add an edge rate-limit rule for POST /api/enquiry before public launch. Turnstil
 - Check sitemap, indexing, 404s and enquiries after launch; retain previous version and DNS details for rollback.
 
 ## Measurement
-Use a privacy-reviewed analytics setup once an account/provider is selected. The code emits isculptures:analytics events and pushes to dataLayer only if one is already present. No analytics collection is enabled by default. Do not send names, email addresses, file names, briefs or signed file links to analytics.
+The site uses one Google tag on production Vercel builds. There is no separate Google Tag Manager container in the repository. The inline and detailed forms share the same submission handler.
 
-Measure qualified enquiries, quotes, wins, average order value and repeat orders. Connect sales outcomes to a CRM or controlled lead register. Current campaign attribution is limited to the current session; it is not a cross-device tracker.
+| Action | Google Analytics event | Google Ads destination |
+| --- | --- | --- |
+| Enquiry confirmed by the worker | `enquiry_submitted` | `AW-16848127291/0_VsCI__nL8dELuK6OE-` |
+| Telephone link clicked | `contact_click` with `enquiry_type=phone` | `AW-16848127291/XmQECJL_nL8dELuK6OE-` |
+
+The worker must return the same reference as the submitted enquiry. The browser uses it as the Ads transaction ID and ignores repeated success callbacks. A telephone click measures intent to call. It cannot confirm that a conversation took place. Failed submissions, form starts and email clicks do not fire either Ads action.
+
+The latest tagged visit in the tab supplies the referring hostname, UTM tags and Google click identifiers to the private enquiry record. The site does not append them to internal links or send contact details, project briefs or file names in custom events. The app can retain attribution during client navigation when session storage is blocked, but a full reload may lose it. The updated enquiry worker must be deployed to retain the additional tags in saved enquiries.
+
+### Account checks for the owner
+- Confirm tag `GT-M6JLBKMS` has the intended GA4 stream `G-S74FNSJV33` and Google Ads destination `AW-16848127291`. Check the action labels above against the live account and verify auto-tagging.
+- Check which conversions are primary for bidding. Avoid counting the same lead through a direct Ads conversion, an imported GA4 event and an automatic form submission rule. Verify that validation errors and unsuccessful requests cannot count as leads.
+- Confirm automatic collection of user-provided data and Enhanced Conversions are consistent with the privacy notice. The site no longer supplies email or phone to Google for matching. Review URL redaction and Clarity masking if enabled.
+- Check GA4 page views for a transition from a service page to the detailed form. Client navigation can change the URL without reloading the tag. Confirm the transition is measured once before adding any further page-view tracking.
+- Compare qualified enquiries, quotes, wins, average order value and repeat orders by campaign in a private lead register or CRM.
+
+Run `node --test tests/analytics.test.mjs` for isolated tests of the tag queue, attribution and conversions. Local tests cannot confirm live account configuration or receipt of events.
+
+For the browser checks, build the static export with `npm run build:web`, then run `node scripts/check-enquiries.mjs` in an environment with Playwright and Chromium available. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` if using a separate Chromium installation. The script reads the local export, intercepts the enquiry API and blocks outbound requests. It checks all six advertising pages and both enquiry paths, including validation, retry, attribution and telephone events.
 
 ## Validation limits
 Automated tests exercise the handler with mocked R2, Turnstile and email responses; they do not prove delivery to the real mailbox. The production build and internal route checks do not establish Google rankings or real-user Core Web Vitals. Mobile/desktop browser checks are separate from a Lighthouse or field performance assessment.

@@ -1,22 +1,23 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MAX_SLOTS, extensionOf, routeFromParams, validateEnquiry, validateFiles, type EnquiryRoute } from '../../lib/enquiry';
+import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MAX_SLOTS, TICKET_SECONDS, extensionOf, routeFromParams, validateEnquiry, validateFiles, type EnquiryRoute } from '../../lib/enquiry';
 import { materialChoices, type MaterialChoice } from '../../lib/materials';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import RouteIcon from './route-icons';
 import PrintComplete from './print-complete';
-import { serviceSource, track, trackEnquiryConversion } from '../../lib/analytics';
+import { enquirySource, track, trackEnquiryConversion } from '../../lib/analytics';
 const ModelPreview = dynamic(() => import('./model-preview'), { ssr: false });
 
 type Config = { available: boolean; uploads: boolean; turnstileSiteKey?: string };
-type TurnstileAPI = { render: (element: HTMLElement, options: Record<string, unknown>) => string; remove: (id: string) => void; reset: (id: string) => void };
-type Ticket = { ticket: string; expires: string };
+type TurnstileAPI = { render: (element: HTMLElement, options: Record<string, unknown>) => string; remove: (id: string) => void };
+type Ticket = { ticket: string; expires: string; refreshAt: number };
 // A file chosen before the human check has passed waits, and uploads the moment it does.
 type Upload = { slot: number; name: string; size: number; file: File; status: 'waiting' | 'uploading' | 'done' | 'error'; progress: number; error?: string };
 const endpoint = process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || '/api/enquiry';
 const categories: { route: EnquiryRoute; title: string; description: string; guidance: string; prompt: string; flag?: string }[] = [
-  { route: 'bulk', title: 'Event favours & gifts', description: 'Bonbonniere, keepsakes and personalised gifts for weddings, christenings and other events.', guidance: '', prompt: 'What’s the occasion? Include the number of guests, any names or wording, and the event date.' },
-  { route: 'supply', title: 'Business & repeat orders', description: 'Stock for your shop, branded products or batches you’ll reorder.', guidance: '', prompt: 'What do you need made? Include the quantity and whether it’s a one-off or something you’ll reorder.' },
+  { route: 'bulk', title: 'Event favours & gifts', description: 'Personalised favours for weddings, christenings, baptisms and First Holy Communion.', guidance: '', prompt: 'What’s the occasion? Include the number of guests, any names or wording, and the event date.' },
+  { route: 'supply', title: 'Business & repeat orders', description: 'Retail stock, corporate gifts, custom awards or regular production runs.', guidance: '', prompt: 'What do you need made? Include the quantity and whether it’s a one-off or something you’ll reorder.' },
   { route: 'design', title: 'Start from an idea', flag: 'FREE DESIGN MOCKUP', description: 'No 3D file? Send a sketch, photo or description and we’ll work out the design.', guidance: 'Any design costs are included in your quote.', prompt: 'Describe your idea: what it’s for, roughly how big, and any photos or references you like.' },
   { route: 'file', title: 'I have a file or reference', description: 'Share a 3D file, drawing or photo so we can check what’s involved.', guidance: 'You can attach your files below. Tell us if you need a prototype first.', prompt: 'What would you like to make from the file? Include the quantity, size and any materials, colours or details that matter.' },
 ];
@@ -64,14 +65,27 @@ function putFile(url: string, file: File, onProgress: (fraction: number) => void
 /** The short form on a landing page. The page sets the category, so there are no tiles, and it asks
  *  only for what a first quote needs. It sends through the same handler, human check and
  *  conversion tracking as the quote page, so an enquiry from either counts the same way. */
-export type QuickQuote = { route: EnquiryRoute; service: string; prompt: string; dateLabel: string; quantityLabel: string };
+export type QuickQuote = { route: EnquiryRoute; service: string; prompt: string; dateLabel: string; dateField?: 'eventDate'; quantityLabel: string };
+
+// A same-tab transition can carry an unfinished quote, including staged file slots. Keep the
+// answers in memory for this navigation only, never in browser storage or the enquiry URL.
+type QuickDraft = { service: string; answers: FormData; id: string; ticket: Ticket | null; uploads: Upload[]; nextSlot: number; started: boolean };
+let pendingDraft: QuickDraft | undefined;
+export function DetailedEnquiryLink({ route, service, className }: Pick<QuickQuote, 'route' | 'service'> & { className: string }) {
+  return <Link prefetch={false} href={'/enquiry?route=' + route + '&service=' + service} className={className} onNavigate={event => {
+    const form = document.getElementById('project-enquiry-form');
+    if (form && !form.dispatchEvent(new Event('continue-enquiry', { cancelable: true }))) event.preventDefault();
+  }}>Start a detailed enquiry <span aria-hidden="true">↗</span></Link>;
+}
+
 // One page, not steps. The only things a visitor must give are what they want made, a name and
 // an email; everything else is either optional in plain sight or folded into "Add more detail".
 // The Send button is never silently disabled: pressing it always either sends or says why not.
-export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
+export default function EnquiryForm({ quick, serviceQuotes }: { quick?: QuickQuote; serviceQuotes?: QuickQuote[] } = {}) {
   const compareQuantities = quick?.service === 'wholesale';
   const repeat = quick?.service === 'ongoing-supply';
-  const dateKey = quick?.route === 'bulk' ? 'eventDate' : 'requiredBy';
+  const [origin, setOrigin] = useState(quick);
+  const dateKey = origin?.dateField ?? 'requiredBy';
   const [route, setRoute] = useState<EnquiryRoute>(quick?.route ?? 'bulk');
   const [hasSelected, setHasSelected] = useState(!!quick);
   const [materialChoice, setMaterialChoice] = useState<MaterialChoice | null>(null);
@@ -105,13 +119,15 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
   const [today, setToday] = useState('');
   const nextSlot = useRef(0);
   const transfers = useRef(new Map<number, AbortController>());
-  const source = useRef({ sourcePath: '/enquiry', referrerHost: '', campaign: { source: '', medium: '', campaign: '' } });
+  const source = useRef<ReturnType<typeof enquirySource> | null>(null);
   useEffect(() => {
     submissionId.current = crypto.randomUUID();
     setToday(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
     const params = new URLSearchParams(window.location.search);
     // ?type=event (or the older ?route=bulk) skips the tiles and opens the form at that category.
-    const requested = quick ? null : routeFromParams(params);
+    const service = serviceQuotes?.find(item => item.service === params.get('service'));
+    if (service) setOrigin(service);
+    const requested = quick ? null : routeFromParams(params, service?.route);
     if (requested) { setRoute(requested); setHasSelected(true); }
     // Carry only a recognised studio sample into the full business enquiry.
     if (!quick && params.get('route') === 'supply' && form.current) {
@@ -128,13 +144,7 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
     const project = params.get('project')?.slice(0, 200);
     const briefInput = form.current?.elements.namedItem('brief');
     if (project && briefInput instanceof HTMLTextAreaElement && !briefInput.value) briefInput.value = `I'm interested in a project similar to ${project}.\n\n`;
-    let referrerHost = '';
-    try { referrerHost = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
-    source.current = { sourcePath: serviceSource() || window.location.pathname, referrerHost, campaign: { source: params.get('utm_source') || '', medium: params.get('utm_medium') || '', campaign: params.get('utm_campaign') || '' } };
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('isculptures-attribution') || 'null');
-      if (!params.has('utm_source') && saved?.campaign && typeof saved.referrerHost === 'string') source.current = { ...source.current, referrerHost: saved.referrerHost, campaign: saved.campaign };
-    } catch { /* The enquiry works without optional attribution. */ }
+    source.current = enquirySource();
     const abort = new AbortController();
     const timeout = window.setTimeout(() => { abort.abort(); setConfig({ available: false, uploads: false }); }, 10000);
     fetch(endpoint, { signal: abort.signal }).then(async response => {
@@ -144,6 +154,44 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
     }).catch(() => { if (!abort.signal.aborted) setConfig({ available: false, uploads: false }); }).finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); abort.abort(); };
   }, []);
+  useEffect(() => {
+    if (!quick || !form.current || state === 'sent') return;
+    const node = form.current;
+    const save = (event: Event) => {
+      if (state === 'sending') return event.preventDefault();
+      if (uploads.some(item => item.status === 'uploading')) {
+        event.preventDefault();
+        setMessage('Please wait for your files to finish uploading before opening the detailed enquiry.');
+        feedback.current?.focus();
+        return;
+      }
+      pendingDraft = { service: quick.service, id: submissionId.current, ticket: ticketRef.current, answers: new FormData(node), uploads, nextSlot: nextSlot.current, started: started.current };
+      // Drop an unclaimed draft if navigation fails.
+      const id = submissionId.current;
+      window.setTimeout(() => { if (pendingDraft?.id === id) pendingDraft = undefined; }, 60000);
+    };
+    node.addEventListener('continue-enquiry', save);
+    return () => node.removeEventListener('continue-enquiry', save);
+  }, [quick, state, uploads]);
+  useEffect(() => {
+    if (quick || !origin || pendingDraft?.service !== origin.service || !form.current) return;
+    const draft = pendingDraft;
+    pendingDraft = undefined;
+    submissionId.current = draft.id;
+    if (draft.ticket && draft.ticket.refreshAt > Date.now()) holdTicket(draft.ticket);
+    nextSlot.current = draft.nextSlot;
+    started.current = draft.started;
+    setUploads(draft.uploads);
+    // Wait until the matching event or delivery field is mounted. A comparison has no
+    // dedicated field on the long form, so carry it as an editable note.
+    const comparison = draft.answers.get('compareQuantity');
+    if (comparison) draft.answers.set('notes', 'Please also quote a batch of ' + comparison + ' pieces.');
+    for (const name of ['brief', 'name', 'email', 'phone', 'quantity', 'frequency', 'requiredBy', 'eventDate', 'notes']) {
+      const field = form.current.elements.namedItem(name);
+      const answer = draft.answers.get(name);
+      if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && typeof answer === 'string') field.value = answer;
+    }
+  }, [origin, quick]);
   // The check mounts as soon as the form shows, so most visitors have passed it long before they
   // reach Send. It sits directly above Send, where anyone Cloudflare asks to tick it will see it.
   useEffect(() => {
@@ -152,30 +200,48 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
     observer.observe(form.current);
     return () => observer.disconnect();
   }, [armed]);
+  // The signed ticket belongs to this submission, including category changes and a
+  // switch to the full brief. Refresh shortly before expiry, or if the worker rejects it.
   useEffect(() => {
-    if (!config?.turnstileSiteKey || !challenge.current || !hasSelected || !armed) return;
+    if (!ticket) return;
+    const timer = window.setTimeout(() => holdTicket(null), ticket.refreshAt - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [ticket]);
+  useEffect(() => {
+    if (!config?.turnstileSiteKey || !challenge.current || !hasSelected || !armed || ticket) return;
     let cancelled = false;
     const claim = async (value: string) => {
       try {
         const response = await fetch(endpoint + '/ticket', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ submissionId: submissionId.current, turnstileToken: value }), signal: AbortSignal.timeout(15000) });
-        const result = await response.json() as Ticket & { error?: string };
-        if (!response.ok || typeof result.ticket !== 'string') throw new Error(result.error || 'Verification could not be completed. Please retry.');
-        if (!cancelled) { holdTicket({ ticket: result.ticket, expires: String(result.expires) }); setMessage(''); setState(current => current === 'error' ? 'idle' : current); }
+        const result = await response.json();
+        if (!response.ok || typeof result?.ticket !== 'string' || !result.ticket || !result.expires) throw new Error(result?.error || 'Verification could not be completed. Please retry.');
+        if (!cancelled) {
+          holdTicket({ ticket: result.ticket, expires: String(result.expires), refreshAt: Date.now() + (TICKET_SECONDS - 60) * 1000 });
+          setMessage('');
+          setState(current => current === 'error' ? 'idle' : current);
+        }
       } catch (problem) {
         if (!cancelled) { holdTicket(null); setMessage(problem instanceof Error ? problem.message : 'Verification could not be completed. Please retry.'); }
       }
     };
+    const failCheck = () => {
+      if (cancelled) return;
+      holdTicket(null);
+      setMessage('The human check could not load. Please refresh the page or email the studio.');
+    };
     const mount = () => {
       const api = (window as Window & { turnstile?: TurnstileAPI }).turnstile;
-      // The ticket a token buys lasts far longer than the token, so an expired token keeps the
-      // ticket. The widget refreshes itself, and a fresh pass simply replaces the ticket.
-      if (!cancelled && api && challenge.current && widget.current === null) widget.current = api.render(challenge.current, { sitekey: config.turnstileSiteKey, action: 'enquiry', callback: (value: string) => claim(value), 'error-callback': () => { holdTicket(null); setMessage('The human check could not load. Please refresh the page, or email the studio.'); } });
+      if (!cancelled && api && challenge.current && widget.current === null) widget.current = api.render(challenge.current, {
+        sitekey: config.turnstileSiteKey, action: 'enquiry', callback: claim, 'error-callback': failCheck,
+        // Even Turnstile's flexible layout needs 300px. Measure after the form is visible.
+        size: challenge.current.clientWidth < 300 ? 'compact' : 'normal',
+      });
     };
     let script = document.querySelector<HTMLScriptElement>('script[data-enquiry-turnstile]');
     if (!script) { script = document.createElement('script'); script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true; script.dataset.enquiryTurnstile = 'true'; document.head.appendChild(script); }
-    script.addEventListener('load', mount); mount();
-    return () => { cancelled = true; script?.removeEventListener('load', mount); const api = (window as Window & { turnstile?: TurnstileAPI }).turnstile; if (widget.current !== null) api?.remove(widget.current); widget.current = null; };
-  }, [config?.turnstileSiteKey, hasSelected, armed]);
+    script.addEventListener('load', mount); script.addEventListener('error', failCheck); mount();
+    return () => { cancelled = true; script?.removeEventListener('load', mount); script?.removeEventListener('error', failCheck); const api = (window as Window & { turnstile?: TurnstileAPI }).turnstile; if (widget.current !== null) api?.remove(widget.current); widget.current = null; };
+  }, [config?.turnstileSiteKey, hasSelected, armed, ticket]);
   useEffect(() => { if (state === 'sent') feedback.current?.focus(); }, [state]);
   // On a landing page the form is already open when the page loads; focusing it would scroll past the photo.
   useEffect(() => {
@@ -248,6 +314,12 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
       notes: field('notes'), heardFrom: field('heardFrom'), heardFromDetail: field('heardFromDetail'), ...source.current
     };
     const checked = validateEnquiry(payload);
+    // An incomplete date or number can appear as an empty (optional) value in FormData.
+    for (const field of form.current!.querySelectorAll<HTMLInputElement>('input:invalid')) {
+      if (field.validity.badInput || field.validity.rangeUnderflow || field.validity.typeMismatch) {
+        checked.errors[field.name] ||= field.validationMessage;
+      }
+    }
     // Store a second price break in the existing notes field. Annual quantity is a separate
     // procurement detail and should never be populated from a volume comparison.
     if (compareQuantities && field('compareQuantity')) {
@@ -298,26 +370,21 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
         body: JSON.stringify({ ...checked.data, ticket: held?.ticket, expires: held?.expires, attachments: stored.map(item => item.slot) })
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.ok !== true || typeof result.id !== 'string') {
-        const refused = new Error(result.error || 'We could not confirm receipt. Please try again or email the studio.') as Error & { status?: number };
+      if (!response.ok || result?.ok !== true || result.id !== checked.data.submissionId) {
+        const refused = new Error(result?.error || 'We could not confirm receipt. Please try again or email the studio.') as Error & { status?: number };
         refused.status = response.status;
         throw refused;
       }
-      track('enquiry_submitted', route);
-      trackEnquiryConversion(result.id, checked.data.contact);
       setReference(result.id); setState('sent');
+      trackEnquiryConversion(result.id, route);
     } catch (problem) {
       track('enquiry_error', route);
       // A refused verification means the check has to be passed again, right above the button.
-      if (problem instanceof Error && (problem as Error & { status?: number }).status === 403) {
-        const api = (window as Window & { turnstile?: TurnstileAPI }).turnstile;
-        if (widget.current !== null) api?.reset(widget.current);
-        holdTicket(null);
-      }
+      if (problem instanceof Error && (problem as Error & { status?: number }).status === 403) holdTicket(null);
       refuse(problem instanceof Error ? problem.message : 'We could not confirm receipt. Please try again.');
     }
   };
-  if (state === 'sent') return <div ref={feedback} tabIndex={-1} className="enquiry-success" role="status"><div className="enquiry-success-text"><p className="section-tag">ENQUIRY RECEIVED</p><h2>Thanks, we’ve got your enquiry.</h2><p>Your reference is <strong>{reference}</strong></p><p>We’ll read through it and reply to the email address you gave us. Sending an enquiry doesn’t lock in an order or a production slot.</p><a className="primary" href="/">Back to home</a></div><PrintComplete/></div>;
+  if (state === 'sent') return <div ref={feedback} tabIndex={-1} className="enquiry-success" role="status" data-clarity-mask="true"><div className="enquiry-success-text"><p className="section-tag">ENQUIRY RECEIVED</p><h2>Thanks, we’ve got your enquiry.</h2><p>Your reference is <strong>{reference}</strong></p><p>We’ll read through it and reply to the email address you gave us. Sending an enquiry doesn’t lock in an order or a production slot.</p><a className="primary" href="/">Back to home</a></div><PrintComplete/></div>;
   const hasErrors = Object.values(errors).some(Boolean);
   const materialField = <label>Material preference{materialChoice && <span> (optional)</span>}<input name="material" defaultValue={materialChoice?.material} maxLength={200} placeholder="Not sure? We can recommend."/></label>;
   const finishField = <label>Finish, colour or branding{materialChoice && <span> (optional)</span>}<input name="finish" defaultValue={materialChoice?.finish} maxLength={500}/></label>;
@@ -345,7 +412,7 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
       </button>)}</div>
       <p className="route-footnote">You send a brief → We review it → You get a quote</p>
     </section>}
-    <form id="project-enquiry-form" hidden={!hasSelected} ref={form} className={'enquiry-form staged-enquiry single-enquiry' + (quick ? ' quick-enquiry' : '')} onSubmit={send}
+    <form id="project-enquiry-form" method="post" hidden={!hasSelected} ref={form} data-clarity-mask="true" className={'enquiry-form staged-enquiry single-enquiry' + (quick ? ' quick-enquiry' : '')} onSubmit={send}
       onFocus={quick && !armed ? () => setArmed(true) : undefined}
       onInput={event => clearError(event.target)}
       onChange={event => { clearError(event.target); if (!started.current) { started.current = true; track('enquiry_started', route); } }} noValidate>
@@ -379,14 +446,14 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
         </details>
       </> : <>
       {materialChoice && <div className="enquiry-grid">{materialField}{finishField}</div>}
-      <label>What would you like made? <span>(required)</span><textarea name="brief" maxLength={5000} rows={5} {...props('brief')} placeholder={selectedCategory.prompt}/>{error('brief')}</label>
+      <label>What would you like made? <span>(required)</span><textarea name="brief" required maxLength={5000} rows={5} {...props('brief')} placeholder={origin?.route === route ? origin.prompt : selectedCategory.prompt}/>{error('brief')}</label>
       <div className="enquiry-grid">
-        <label>{route === 'supply' ? 'Quantity per order' : 'How many?'} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" {...props('quantity')}/>{error('quantity')}</label>
-        <label>Needed by <span>(optional)</span><input name="requiredBy" type="date" min={today || undefined} {...props('requiredBy')}/>{error('requiredBy')}</label>
+        <label>{origin?.route === route ? origin.quantityLabel : route === 'supply' ? 'Quantity per order' : 'How many?'} <span>(optional)</span><input name="quantity" type="number" inputMode="numeric" min={1} max={10000000} step="1" {...props('quantity')}/>{error('quantity')}</label>
+        <label>{origin?.dateLabel ?? 'Needed by'} <span>(optional)</span><input name={dateKey} type="date" min={today || undefined} {...props(dateKey)}/>{error(dateKey)}</label>
       </div>
       <div className="enquiry-grid">
-        <label>Your name <span>(required)</span><input name="name" autoComplete="name" maxLength={200} {...props('name')}/>{error('name')}</label>
-        <label>Email <span>(required)</span><input name="email" type="email" autoComplete="email" maxLength={254} {...props('email')}/>{error('email')}</label>
+        <label>Your name <span>(required)</span><input name="name" required autoComplete="name" maxLength={200} {...props('name')}/>{error('name')}</label>
+        <label>Email <span>(required)</span><input name="email" type="email" required autoComplete="email" maxLength={254} {...props('email')}/>{error('email')}</label>
       </div>
       <div className="enquiry-grid">
         <label>Phone <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>
@@ -408,6 +475,7 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
           <label>Budget or target price (AUD)<input name="budget" maxLength={100} placeholder="e.g. $15 per item, or $2,000 total"/></label>
           {!materialChoice && materialField}
           <label>Company or organisation<input name="company" autoComplete="organization" maxLength={200}/></label>
+          {dateKey === 'eventDate' && <label>Delivery needed by<input name="requiredBy" type="date" min={today || undefined} {...props('requiredBy')}/>{error('requiredBy')}</label>}
         </div>
         <label>I’m enquiring as<select name="customerType" defaultValue=""><option value="">Please select</option>{CUSTOMER_TYPES.map(type => <option key={type}>{type}</option>)}</select></label>
         <label className="check-label"><input type="checkbox" name="deadlineFixed"/>The date can’t move (for example, an event day)</label>
@@ -417,13 +485,13 @@ export default function EnquiryForm({ quick }: { quick?: QuickQuote } = {}) {
       </>}
     </fieldset>
     <div className="trap" aria-hidden="true"><label>Leave empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-    <div className="challenge-panel" hidden={!config?.turnstileSiteKey || !armed}>
-      {!ticket && <p className="fineprint">Spam protection by Cloudflare</p>}
+    <div className="challenge-panel" hidden={!config?.turnstileSiteKey || !armed || !!ticket}>
+      <p className="fineprint">Spam protection by Cloudflare</p>
       <div ref={challenge}/>
     </div>
     <div ref={feedback} tabIndex={-1} className="enquiry-feedback" aria-live="assertive">{hasErrors && <p className="form-error">Please check the highlighted fields above.</p>}{message && <p className="form-error">{message} <a href="mailto:info@isculptures.com.au">Email the studio</a>.</p>}</div>
     <p className="fineprint consent-note">By sending, you agree we can use your details and any files to reply to this enquiry, as set out in our <a href="/policies/privacy-policy" target="_blank" rel="noreferrer">privacy notice</a>.</p>
-    <div className="enquiry-step-actions enquiry-send"><button className="primary" type="submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending your enquiry…' : 'Send enquiry ↗'}</button></div>
+    <div className="enquiry-step-actions enquiry-send"><button className="primary" type="submit" disabled={!today || state === 'sending'}>{state === 'sending' ? 'Sending your enquiry…' : 'Send enquiry ↗'}</button></div>
     <p className="fineprint">We’ll confirm materials, price and lead time once we’ve seen your brief. <a href="/policies/terms-of-service">How enquiries and orders work</a>.</p>
   </form></>;
 }

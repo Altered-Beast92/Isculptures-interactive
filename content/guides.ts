@@ -22,7 +22,7 @@ const occasionGuides: Guide[] = [
     summary: 'Baby shower favours and a keepsake for the parents: choosing a piece, working out quantities, wording before the name is final, and timing your order.',
     category: 'BABY SHOWERS', image: 'gift-boxes', project: 'personalised-gift-boxes',
     service: 'bonbonniere-custom', serviceLabel: 'Personalised keepsakes', enquiryRoute: 'bulk',
-    updated: '2026-11-22',
+    updated: '2026-12-16',
     readMinutes: 7,
     takeaways: [
       'Keep guest favours and a keepsake for the parents separate in your brief: different wording, and sometimes a different colour or box.',
@@ -38,10 +38,10 @@ const occasionGuides: Guide[] = [
     summary: 'Six wedding bonbonniere ideas from our catalogue and gallery, with set prices, guest-count maths, timing and packing for your wedding.',
     category: 'WEDDINGS', image: 'event-favours', project: 'ribbon-finished-event-favours',
     service: 'wedding-bonbonniere', serviceLabel: 'Wedding bonbonniere', enquiryRoute: 'bulk',
-    updated: '2026-12-08',
+    updated: '2026-12-18',
     readMinutes: 6,
     takeaways: [
-      'A simple wedding bonbonniere is a small printed piece with your names or date, in a clear box with ribbon in your wedding colours.',
+      'You can add individual clear boxes and ribbon to your wedding favours. We’ll confirm packaging and any costs in your quote.',
       'The personalised rose is about 10cm tall; as of December 2026 a boxed set of 10 is AU$110 and a boxed set of 5 Saint Gabriel icons is AU$150.',
       'Count one per guest when each favour carries a name, or one per couple, then add spares: 60 couples plus 4 spares is 64 pieces.',
       'Allow at least two weeks, up to a month for a larger batch, and at least three weeks for 50 pieces or more.',
@@ -51,14 +51,15 @@ const occasionGuides: Guide[] = [
   },
   {
     slug: 'christening-baptism-keepsakes', title: 'Christening and baptism keepsakes and favours',
-    summary: 'Planning christening or baptism favours and keepsakes: religious symbols, names and dates, guest numbers and packaging.',
+    summary: 'How to choose symbols, wording and packaging for christening, baptism or First Holy Communion favours and keepsakes.',
+    updated: '2026-12-18',
     category: 'CHRISTENINGS & BAPTISMS', image: 'boxed-keepsakes', project: 'personalised-boxed-keepsakes',
     service: 'bonbonniere-custom', serviceLabel: 'Religious keepsakes & bonbonniere', enquiryRoute: 'bulk',
     sections: [
       { id: 'purpose', title: 'Family keepsake or guest favours?', paragraphs: ['A piece the family keeps is different from favours handed out to guests. Tell us who gets each version, how it’ll be displayed or given out, and how many you need. You can ask about separate pieces for the family or godparents at the same time.', 'For favours, decide whether it’s one per guest or one per household. Add any spares you want to keep, and point out any versions with different names or messages.'] },
       { id: 'symbols', title: 'Choosing the religious imagery', paragraphs: ['If you’d like a cross, a saint or another symbol, send a clear reference and tell us which details matter to you. Traditions differ, so it’s better to show us the exact image than leave it to guesswork.', 'We’ll let you know if the reference will work at the size you want. Only send artwork you have permission to use, and check our interpretation carefully when you approve the design.'] },
       { id: 'wording', title: 'Names, dates and language', paragraphs: ['Give us the exact spelling of the name, the ceremony date and any short message, including accents, punctuation and which language it’s in. Ask how longer wording will fit before choosing a small design.', 'If the date isn’t final, say so. Choose one person to collect the family’s feedback and approve the wording. Changes after approval may affect timing and cost.'] },
-      { id: 'presentation', title: 'The piece and its packaging', paragraphs: ['Our boxed keepsakes gallery shows clear boxes, white bows and gold tags. Use the photos to show us the style you like, then we’ll confirm colours, finish, size and packaging for your order.', 'Tell us if the favours will be set out at the reception, handed out after the ceremony or collected by a planner. Mention any space limits and who’s putting the final display together.'] },
+      { id: 'presentation', title: 'The piece and its packaging', paragraphs: ['Individual clear gift boxes and ribbon are available. Use the photos in our boxed keepsakes gallery to show us the style you like. We’ll confirm the packaging and any costs in your quote. Boxed sets include the packaging shown in their listing.', 'Tell us if the favours will be set out at the reception, handed out after the ceremony or collected by a planner. Mention any space limits and who’s putting the final display together.'] },
       { id: 'timing', title: 'Timing and delivery', paragraphs: ['Send the ceremony date, the earlier date you need the order delivered, and the postcode. Leave time to check everything and set up. We’ll make sure the timeline works before confirming.', 'Include the quantity, a reference image, wording, sizes, packaging ideas and your budget. Mark anything you’re unsure about as a question. We’ll confirm materials, pricing and lead time for your final brief.'] },
     ],
   },
@@ -68,7 +69,7 @@ export const guides: Guide[] = [
     slug: 'custom-trophies-corporate-awards', title: 'Ordering custom trophies and corporate awards',
     summary: 'How to order custom trophies and corporate awards: planning from the presentation date, the winners list, embossed wording and annual reorders.',
     category: 'AWARDS & TROPHIES', image: 'presentation-trophies', project: 'presentation-trophies',
-    service: 'trophies-awards', serviceLabel: 'Trophies & awards', enquiryRoute: 'bulk',
+    service: 'trophies-awards', serviceLabel: 'Trophies & awards', enquiryRoute: 'supply',
     published: '2026-11-29', updated: '2026-11-29', readMinutes: 6,
     takeaways: [
       'Work back from the day the awards must be in your hands: at least two weeks, and at least three weeks for 50 pieces or more.',
@@ -98,7 +99,7 @@ export const guides: Guide[] = [
     summary: 'Saint statues and relief icons printed in batches for church shops and religious stores: sizes, colours, feast-day timing and how to order.',
     category: 'TRADE', image: 'commemorative-icons', project: 'commemorative-religious-icons',
     service: 'wholesale', serviceLabel: 'Bulk & trade orders', enquiryRoute: 'supply',
-    published: '2026-11-22', updated: '2026-11-22', readMinutes: 6,
+    published: '2026-11-22', updated: '2026-12-16', readMinutes: 6,
     takeaways: [
       'We print saint statues and relief icons in batches for church shops and religious stores, delivered Australia-wide from Sydney.',
       'Feast dates differ by tradition: Saint Charbel is the third Sunday of July for Maronites and 24 July in the Latin calendar.',

@@ -11,10 +11,16 @@ const read = file => fs.readFileSync(file, 'utf8');
 const decode = value => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&apos;/g, "'");
 const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, decode(value)]));
 const hrefs = markup => new Set([...markup.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attrs(tag).href).filter(Boolean));
-const quoteServices = [
-  '/pages/wholesale', '/pages/ongoing-supply', '/pages/custom-toy-making', '/pages/trophies-awards',
-  '/pages/events-custom-gifts', '/pages/wedding-bonbonniere', '/pages/bonbonniere-custom',
-];
+const quoteRoutes = {
+  '/pages/wholesale': 'supply',
+  '/pages/ongoing-supply': 'supply',
+  '/pages/custom-toy-making': 'design',
+  '/pages/trophies-awards': 'supply',
+  '/pages/events-custom-gifts': 'supply',
+  '/pages/wedding-bonbonniere': 'bulk',
+  '/pages/bonbonniere-custom': 'bulk',
+};
+const quoteServices = Object.keys(quoteRoutes);
 const htmlPath = pathname => path.join(root, pathname === '/' ? 'index.html' : pathname.replace(/^\//, '') + '.html');
 const sitemap = read(path.join(root, 'sitemap.xml'));
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => decode(url));
@@ -120,8 +126,24 @@ for (const url of urls) {
     const quote = main.match(/<section\b[^>]*id="quote"[^>]*>(.*?)<\/section>/s)?.[1] ?? '';
     assert.match(quote, /<form\b[^>]*id="project-enquiry-form"/, 'Missing inline industrial quote form');
   } else if (location.pathname.startsWith('/pages/') && location.pathname !== '/pages/about') {
-    assert.ok(schemas.some(schema => schema['@type'] === 'Service' && schema.url === url), `Missing service schema: ${url}`);
+    const service = schemas.find(schema => schema['@type'] === 'Service' && schema.url === url);
+    assert.ok(service, `Missing service schema: ${url}`);
     if (quoteServices.includes(location.pathname) || visible.includes('id="quote"')) {
+      const route = quoteRoutes[location.pathname];
+      const quote = visible.match(/<section\b[^>]*id="quote"[^>]*>(.*?)<\/section>/s)?.[1] ?? '';
+      assert.match(quote, /<form\b[^>]*id="project-enquiry-form"/, `Missing inline quote: ${url}`);
+      const inputs = [...quote.matchAll(/<input\b[^>]*>/g)].map(([tag]) => attrs(tag));
+      assert.equal(inputs.find(input => input.name === 'route')?.value, route, `Wrong inline category: ${url}`);
+      const detailed = [...hrefs(quote)].map(href => new URL(href, url)).find(link => link.pathname === '/enquiry');
+      assert.equal(detailed?.searchParams.get('route'), route, `Wrong detailed enquiry category: ${url}`);
+      assert.equal(detailed?.searchParams.get('service'), location.pathname.slice('/pages/'.length), `Missing enquiry source: ${url}`);
+      if (location.pathname === '/pages/bonbonniere-custom') {
+        const heading = visible.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? '';
+        for (const field of [heading, title, description, service.serviceType, service.description, quote]) {
+          assert.match(field, /First Holy Communion/i, 'Missing First Holy Communion coverage');
+        }
+        assert.match(quote, /Event date/, 'Religious favours need a general event date');
+      }
       // Footer links and links in the page body cannot stand in for the menu.
       for (const href of [...quoteServices, '#quote']) assert.ok(menu.has(href), `Header missing ${href}: ${url}`);
       const home = [...header.matchAll(/(<a\b[^>]*>)(.*?)<\/a>/gs)].find(([, tag]) => attrs(tag).href === '/');

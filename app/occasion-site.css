@@ -53,6 +53,7 @@ footer.studio-footer {position:relative;padding:clamp(50px,5vw,96px) var(--studi
 .studio-details .studio-brand {margin-bottom:12px}
 .studio-bottom {display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;border-top:1px solid var(--studio-line);padding-top:24px;margin-top:38px;font-size:13px}
 .studio-bottom small {margin-right:auto;font-size:inherit}
+.mobile-cta {height:auto}
 .mobile-cta .mobile-cta-quote {background:var(--studio-accent);color:#1e120b;font-weight:800}
 .mobile-cta.is-shown {background:var(--studio-bg)}
 @media(max-width:1310px){
@@ -85,14 +86,13 @@ footer.studio-footer {position:relative;padding:clamp(50px,5vw,96px) var(--studi
  .studio-bottom small {flex-basis:100%}
 }
 @media(max-width:760px){
- :root{--studio-nav:66px;--studio-pad:5.6vw}
- html:has(.mobile-cta){scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ :root{--studio-nav:70px;--studio-pad:5.6vw}
+ html:has(.mobile-cta.is-shown){scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  .studio-header > nav {gap:clamp(5px,2vw,20px)}
- .studio-header .studio-action {min-height:42px;font-size:13px;padding:0 12px;gap:9px}
- /* Short forms keep their quote action in the bottom bar on phones. */
- .studio-header .studio-action[href="#quote"] {display:none}
- .studio-header:has(a[href="#quote"]) .studio-toggle {display:flex;align-items:center;gap:11px;margin:0 0 0 6px;padding-inline:12px;border:1px solid #e9bd8059;border-radius:4px}
- .studio-header:has(a[href="#quote"]) .toggle-label {display:block;font-size:14px}
+ .studio-header .studio-phone {min-width:44px}
+ .studio-phone svg {width:21px;height:21px}
+ .studio-header .studio-action {font-size:13px;padding:0 12px;gap:9px}
+ .studio-header[data-home-hero=true] .studio-action,.studio-header .studio-action[href="#quote"] {display:none}
  .studio-columns {grid-template-columns:1fr 1fr;gap:29px 15px}
  .studio-details {grid-column:1/-1}
  footer.studio-footer {font-size:13px}
@@ -101,11 +101,9 @@ footer.studio-footer {position:relative;padding:clamp(50px,5vw,96px) var(--studi
 }
 @media(max-width:380px){
  .studio-action span {display:none}
- .studio-phone{min-width:29px}
- .studio-header .studio-toggle{min-width:38px}
  .studio-header .studio-action{font-size:12px;padding:0 9px}
 }
-@media(max-height:615px){:root{--studio-nav:56px}}
+@media(max-height:615px){:root{--studio-nav:60px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* The full brief and file upload share the short forms’ paper and ink palette. */
@@ -124,6 +122,11 @@ body:has(.enquiry-canvas) {background:var(--studio-paper)}
 .enquiry-canvas .enquiry-form :is(input,textarea,select):focus-visible {outline:2px solid #895127;outline-offset:2px}
 .enquiry-canvas .enquiry-form label {font-weight:660}
 .enquiry-canvas .enquiry-form label>span {font-weight:450}
+.enquiry-canvas .enquiry-form label>.field-error,.enquiry-canvas .form-error {color:#912a19;font-size:14px}
+.enquiry-canvas .enquiry-form label>[aria-invalid=true] {border-color:#ad3b25}
+.enquiry-canvas .enquiry-form .change-category {min-height:44px;font-size:14px;top:-8px;padding:0}
+.enquiry-form :is(input,textarea,select,summary) {scroll-margin-block:18px}
+.enquiry-form :is(.optional-details,.quick-details) summary {min-height:44px;padding-block:11px}
 .enquiry-canvas .enquiry-send .primary {background:var(--studio-accent);color:#1e120b;border-radius:5px;font-weight:800}
 .enquiry-canvas .enquiry-send .primary:hover {background:#ffa779}
 @media(max-width:1050px){

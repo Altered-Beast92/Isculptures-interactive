@@ -10,7 +10,7 @@ const groups = [
     ['Corporate gifts & event favours', '/pages/events-custom-gifts'],
     ['Toys & collectibles', '/pages/custom-toy-making'],
     ['Wedding bonbonniere', '/pages/wedding-bonbonniere'],
-    ['Christening favours', '/pages/bonbonniere-custom'],
+    ['Christening, baptism & Communion favours', '/pages/bonbonniere-custom'],
     ['Repeat orders & supply', '/pages/ongoing-supply'],
     ['Trophies & awards', '/pages/trophies-awards'],
   ] },

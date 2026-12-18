@@ -4,7 +4,7 @@ export const SITE_URL = 'https://isculptures.com.au';
 export const INDEXABLE = process.env.SITE_INDEXABLE === 'true'
   && !['preview', 'development'].includes(process.env.VERCEL_ENV || '');
 // The focused service pages. Each has a short quote form (#quote), and on a phone the
-// call bar shows from the first screen with Get a quote scrolling to that form. Keep this in step
+// call bar links to that form between in-page quote actions. Keep this in step
 // with the services in content/services.ts that have a `quote`.
 export const LANDING_PAGES = [
   '/pages/wholesale', '/pages/ongoing-supply', '/pages/custom-toy-making',
@@ -58,8 +58,8 @@ export const CONTENT_DATES = {
   projects: { published: '2026-09-04', updated: '2026-09-11' },
   services: { published: '2026-09-06', updated: '2026-09-11' },
   site: { published: '2026-09-04', updated: '2026-09-11' },
-  home: { updated: '2026-12-14' },
-  enquiry: { updated: '2026-12-14' },
+  home: { updated: '2026-12-18' },
+  enquiry: { updated: '2026-12-18' },
 };
 export const displayDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 

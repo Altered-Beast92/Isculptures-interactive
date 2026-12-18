@@ -19,7 +19,7 @@
 .page .eyebrow {display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .eyebrow::before {content:"";width:32px;height:1px;background:currentColor;flex-shrink:0}
 .page a {text-underline-offset:4px}
-.page :is(.phone,.profile,.upload,.crossLink,.links a,.contact a,.feature a):hover {text-decoration:underline}
+.page :is(.phone,.profile,.detailed,.crossLink,.links a,.contact a,.feature a):hover {text-decoration:underline}
 .hero {
   position:relative;isolation:isolate;overflow:clip;
   padding:20px 0 clamp(34px,3.8vw,66px);
@@ -65,7 +65,8 @@
 .feature figcaption a {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:10px 16px}
 .feature .render {position:absolute;bottom:14px;left:14px;padding:7px 10px;color:#f6f1e9;background:#130f0dbd;font-size:10px;letter-spacing:.12em;border-radius:3px}
 .summary {max-width:55ch;align-self:start}
-.summary p {font-size:clamp(16px,1.19vw,21px);color:var(--copy)}
+.summary p {font-size:clamp(16px,1.19vw,21px);color:var(--copy);text-wrap:pretty}
+.summary .mockup {margin-top:12px;font-size:clamp(13px,1vw,16px);font-weight:600;color:var(--studio-gold)}
 .actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px clamp(18px,2vw,32px)}
 .summary .actions {margin-top:clamp(24px,2.15vw,38px)}
 .page .button,.page .form :global(.primary) {
@@ -80,9 +81,11 @@
 .end .button:hover span {transform:translateY(-3px)}
 .page .button:hover,.page .form :global(.primary):hover {background:#ffa779}
 .button span {font:20px/1 Arial,sans-serif}
-.phone,.profile,.upload,.crossLink {font-size:14px;font-weight:700;display:inline-flex;align-items:center;min-height:44px;gap:10px}
+.phone,.profile,.detailed,.crossLink {font-size:14px;font-weight:700;display:inline-flex;align-items:center;min-height:44px;gap:10px}
 .phone {white-space:nowrap}
-.profile,.crossLink {margin-top:10px;color:var(--studio-gold)}
+.profile {margin-top:10px;color:var(--studio-gold)}
+.crossLink {color:var(--studio-paper);justify-content:center;border:1px solid #e9bd8073;border-radius:5px;min-height:52px;padding-inline:18px}
+.crossLink span {color:var(--studio-gold);font:20px/1 Arial,sans-serif}
 .highlights {
   list-style:none;padding:clamp(20px,2.1vw,36px) 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
   border:1px solid #dda55e57;border-radius:6px;
@@ -106,16 +109,16 @@
 .quote .form :global(.quick-details) {border-top:1px solid #dacbbd;padding-block:3px}
 .quote .form :global(.quick-details) summary::marker {color:#94521b}
 .quote .form :global(.enquiry-form) label> :is(input,textarea):focus-visible {background:#fff}
-.quote .upload {color:#754219}
+.quote .detailed {color:#754219}
 .quote .contact {padding-top:18px;border-top:1px solid #4d301e40;max-width:380px}
 .quote>.frame,.split {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:clamp(40px,8vw,140px);row-gap:22px}
 .quote>.frame {padding-block:clamp(44px,4.5vw,80px);grid-template-rows:auto 1fr}
 .quoteIntro {align-self:end}
 .quote .eyebrow {color:#805322}
 .quoteIntro p:not(.eyebrow) {margin-top:18px;max-width:43ch;color:#514740}
-.upload {margin-top:16px;text-decoration:underline}
+.detailed {margin-top:16px;text-decoration:underline}
 .contact {display:flex;flex-direction:column;align-items:start;color:#4e4137;font-size:15px;font-weight:650}
-.contact a {padding-block:6px}
+.contact a {padding-block:9px;min-height:44px}
 .form {grid-area:1/2/3/3;min-width:0}
 .form :global(.enquiry-form) {padding:0;margin:0;background:transparent;color:inherit}
 .form :global(.enquiry-form) fieldset {margin:0}
@@ -132,7 +135,7 @@
 .form :global(.enquiry-form) label :is(input,textarea):focus-visible,.quote :is(summary,a,button):focus-visible {outline:2px solid #895127;outline-offset:2px}
 .form :global(.enquiry-form) label>input[aria-invalid=true]:not([type=checkbox]),.form :global(.enquiry-form) label>textarea[aria-invalid=true] {border-color:#ad3b25}
 .form :global(.enquiry-form) label>span:global(.field-error),.form :global(.form-error) {color:#912a19}
-.form :global(.quick-details) summary {font-size:14px;cursor:pointer;font-weight:650;padding-block:8px}
+.form :global(.quick-details) summary {font-size:14px;cursor:pointer;font-weight:650;padding-block:10px;min-height:44px}
 .form :global(.quick-details) summary span {font-weight:450;color:#655b54;font-size:12px}
 .form :global(.quick-details)>div {margin-top:8px}
 .form :global(.attachment-panel) {margin-bottom:12px;padding:16px;border-radius:4px}
@@ -212,12 +215,14 @@
   .page h1 {font-size:clamp(36px,8.2vw,54px)}
   .page .eyebrow {margin-bottom:10px;font-size:10px}
   .lead,.quote>.frame,.split {grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
-  .lead {padding-block:10px 26px;row-gap:20px}
+  .lead {padding-block:16px 26px;row-gap:20px}
   .feature,.form {grid-area:auto}
   .hero {padding-bottom:28px}
-  .hero::before {background-position:60% 5%;background-size:155% auto;opacity:.45;mask-image:linear-gradient(180deg,transparent 5%,#0002 14%,black 23%,black 39%,transparent 50%)}
-  .headline {margin-bottom:8px}
-  .feature {width:100%;margin-bottom:8px}
+  .hero::before {background-position:60% 30%;background-size:155% auto;opacity:.24;mask-image:linear-gradient(180deg,transparent 15%,#0003 35%,black 55%,transparent 84%)}
+  .headline,.summary {text-align:center}
+  .headline .eyebrow {display:block;margin-bottom:16px;letter-spacing:.08em;text-wrap:balance}
+  .headline .eyebrow::before,.headline .eyebrow::after {content:none}
+  .lead .feature {width:100%;margin-block:14px 8px}
   .feature::before {inset:-6px}
   .feature figcaption a {padding:9px 12px}
   .quote .contact {border-top:0;padding-top:0;max-width:none}
@@ -226,16 +231,17 @@
   .reorder {grid-template-columns:minmax(0,1fr);gap:22px}
   .feature .render {bottom:10px;left:10px;font-size:9px}
   .feature figcaption {font-size:12px}
-  .summary {max-width:65ch}
-  .summary .actions {margin-top:16px}
-  .summary p {line-height:1.6}
+  .summary {justify-self:center;max-width:50ch}
+  .summary .actions {margin-top:22px;justify-content:center}
+  .summary p {line-height:1.55;text-wrap:balance}
+  .summary p:first-child {color:#ddd5cd}
   .highlights li {min-width:0;padding:0 14px;gap:12px;justify-content:start}
   .highlights svg {width:25px}
   .highlights strong {font-size:14px}
   .highlights span {font-size:10px;letter-spacing:.06em}
   .quote>.frame {padding-block:36px}
   .quoteIntro p:not(.eyebrow) {max-width:60ch;margin-top:14px}
-  .upload {margin-top:6px}
+  .detailed {margin-top:6px}
   .contact {flex-direction:row;flex-wrap:wrap;gap:6px 20px}
   .page .facts,.reviews,.process {grid-template-columns:1fr;row-gap:24px}
   .facts dd {margin-top:4px}
@@ -245,10 +251,11 @@
 }
 @media (max-width:680px) {
   .page .highlights,.page .highlights:has(li:nth-child(4)) {grid-auto-flow:row;grid-template-columns:1fr;gap:0;padding:0 18px}
-  .page .highlights li {justify-content:start;padding:13px 0;border:0;gap:18px}
+  .page .highlights li {justify-content:start;padding:12px 0;border:0;gap:14px}
   .page .highlights li+li {border-top:1px solid #deb38140}
-  .highlights strong {margin-top:2px;font-size:15px}
-  .highlights svg {width:28px}
+  .highlights li>div {flex:1;display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .highlights strong {margin-top:0;text-align:right;flex:none;max-width:65%}
+  .highlights svg {width:24px}
 }
 @media (max-width:760px) {
   .summary .phone {display:none}
@@ -265,6 +272,8 @@
   .contact {font-size:14px;gap:3px 14px}
   .actions {gap:8px 15px}
   .page .button {font-size:14px;min-height:48px;padding-inline:14px;gap:10px}
+  .summary .actions {gap:10px}
+  .crossLink {min-height:48px;padding-inline:12px;gap:8px}
 }
 @media (prefers-reduced-motion:no-preference) {
   .feature {animation:enter .72s cubic-bezier(.2,.72,.25,1) both}
@@ -273,6 +282,8 @@
   @keyframes unfold {from {transform:translateX(4%) scale(1.09)}}
 }
 @media (max-width:374px) {
-  .actions {flex-direction:column;align-items:stretch;gap:0}
+  .highlights li>div {display:block}
+  .highlights strong {margin-top:2px;text-align:left;max-width:none}
+  .end .actions {flex-direction:column;align-items:stretch;gap:0}
   .phone {justify-content:center}
 }

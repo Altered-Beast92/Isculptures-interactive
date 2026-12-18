@@ -5,27 +5,24 @@ import { CONTACT, LANDING_PAGES } from '../../lib/site';
 
 const typing = (target: EventTarget | null) => target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement;
 
-/** Phone call bar: Call and Get a quote, fixed to the bottom of the screen. CSS shows it only below
- *  760px. On most pages it appears once the visitor has scrolled past the first screen. On the
- *  landing pages Google Ads sends visitors to, it is there from the first screen, and Get a quote
- *  scrolls to the page's own short form instead of leaving for the quote page.
- *  It steps aside while the form is in view or a field has focus, and
- *  it is not rendered on the quote page, where the form is the call to action.
- *  The Call link is counted by the delegated tel: tracking in the site menu, which fires the
- *  Google Ads "Phone number click" conversion. */
+/** Keep a phone shortcut between quote actions without covering the actions or the form. */
 export default function MobileCta() {
   const pathname = usePathname();
   const landing = LANDING_PAGES.includes(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [inQuote, setInQuote] = useState(false);
+  const [inQuote, setInQuote] = useState(true);
   useEffect(() => {
-    const quote = landing && document.getElementById('quote');
-    if (!quote) return;
-    const observer = new IntersectionObserver(([entry]) => setInQuote(entry.isIntersecting), {
-      rootMargin: '-80px 0px -110px',
-    });
-    observer.observe(quote);
+    if (!landing) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setInQuote(visible.size > 0);
+    }, { rootMargin: '-64px 0px 0px' });
+    document.querySelectorAll('#quote, main a[href="#quote"]').forEach(element => observer.observe(element));
     return () => observer.disconnect();
   }, [pathname, landing]);
   useEffect(() => {

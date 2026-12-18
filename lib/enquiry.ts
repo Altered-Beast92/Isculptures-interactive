@@ -13,10 +13,11 @@ export type EnquiryRoute = typeof ROUTES[number];
 /** Plain names for links: /enquiry?type=event skips the category tiles and opens the form at that
  *  category. The route names themselves (?route=bulk, or ?type=bulk) are accepted as well. */
 export const ENQUIRY_TYPES: Record<string, EnquiryRoute> = { event: 'bulk', business: 'supply', idea: 'design', file: 'file' };
-export const routeFromParams = (params: URLSearchParams): EnquiryRoute | null => {
+export const routeFromParams = (params: URLSearchParams, serviceRoute: EnquiryRoute | null = null): EnquiryRoute | null => {
   const named = (value: string | null) => value && (ROUTES as readonly string[]).includes(value) ? value as EnquiryRoute : null;
   const type = params.get('type');
-  return named(params.get('route')) ?? (type ? ENQUIRY_TYPES[type] ?? named(type) : null);
+  // Explicit links (including file uploads) always take precedence over the service default.
+  return named(params.get('route')) ?? (type && Object.hasOwn(ENQUIRY_TYPES, type) ? ENQUIRY_TYPES[type] : named(type)) ?? serviceRoute;
 };
 export const typeForRoute = (route: EnquiryRoute) => Object.keys(ENQUIRY_TYPES).find(type => ENQUIRY_TYPES[type] === route) ?? route;
 export const CUSTOMER_TYPES = ['Business', 'Event planner / agency', 'Retailer / reseller', 'Parish / organisation', 'Private event', 'Other'];
@@ -42,16 +43,38 @@ export type Enquiry = {
   brief: string; quantity: number | null; annualQuantity: number | null; frequency: string;
   material: string; dimensions: string; finish: string; packaging: string; budget: string;
   requiredBy: string; deadlineFixed: boolean; postcode: string; destinations: string;
-  /** The day of the wedding, christening or presentation, asked for by the short form on landing pages. */
+  /** The day of the event or presentation, distinct from the requested delivery date. */
   eventDate: string;
   notes: string; sourcePath: string; referrerHost: string; heardFrom: string; heardFromDetail: string;
-  campaign: { source: string; medium: string; campaign: string };
+  campaign: {
+    source: string; medium: string; campaign: string;
+    id?: string; content?: string; term?: string;
+    gclid?: string; gbraid?: string; wbraid?: string;
+  };
 };
 export type Validation = { data?: Enquiry; errors: Record<string, string> };
 const object = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const clean = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
+
+/** Allow only campaign tags in the private enquiry record, never the whole landing URL. */
+export function normaliseCampaign(input: unknown): Enquiry['campaign'] {
+  const fields = object(input);
+  const campaign: Enquiry['campaign'] = {
+    source: clean(fields.source, 100), medium: clean(fields.medium, 100), campaign: clean(fields.campaign, 100),
+  };
+  for (const key of ['id', 'content', 'term'] as const) {
+    const value = clean(fields[key], 100);
+    if (value) campaign[key] = value;
+  }
+  for (const key of ['gclid', 'gbraid', 'wbraid'] as const) {
+    const value = fields[key];
+    if (typeof value === 'string' && /^[a-zA-Z0-9._~-]{1,512}$/.test(value)) campaign[key] = value;
+  }
+  return campaign;
+}
+
 export function validateEnquiry(input: unknown): Validation {
-  const value = object(input); const contact = object(value.contact); const campaign = object(value.campaign);
+  const value = object(input); const contact = object(value.contact);
   const errors: Record<string, string> = {};
   const route = ROUTES.includes(value.route as EnquiryRoute) ? value.route as EnquiryRoute : 'bulk';
   if (!ROUTES.includes(value.route as EnquiryRoute)) errors.route = 'Choose an enquiry type.';
@@ -87,7 +110,7 @@ export function validateEnquiry(input: unknown): Validation {
     requiredBy, deadlineFixed: value.deadlineFixed === true, postcode: clean(value.postcode, 100), destinations: clean(value.destinations, 500), eventDate,
     notes: clean(value.notes, 3000), sourcePath: clean(value.sourcePath, 200), referrerHost: clean(value.referrerHost, 200),
     heardFrom: clean(value.heardFrom, 100), heardFromDetail: clean(value.heardFromDetail, 200),
-    campaign: { source: clean(campaign.source, 100), medium: clean(campaign.medium, 100), campaign: clean(campaign.campaign, 100) }
+    campaign: normaliseCampaign(value.campaign)
   };
   return Object.keys(errors).length ? { errors } : { data, errors };
 }

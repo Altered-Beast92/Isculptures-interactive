@@ -58,6 +58,7 @@
   color: var(--trim);
 }
 .kicker i {width: 32px; height: 1px; background: currentColor; position: relative}
+.kicker i:last-child, .fine span {display: none}
 .kicker i::after {
   content: '';
   position: absolute;
@@ -215,51 +216,55 @@
   .actions {gap: 18px}
   .cta {font-size: 14px; gap: 12px; padding: 0 15px}
 }
-@media (max-width: 760px) and (min-height: 480px), (max-width: 620px), (max-aspect-ratio: 4/5) {
-  .feature {height: 270svh}
+@media (max-width: 760px) and (min-height: 480px), (max-width: 559px), (max-aspect-ratio: 4/5) {
+  .feature {height: 240svh}
   .pin {display: flex; flex-direction: column}
-  .intro {flex: none; margin: 0; padding: clamp(14px,3.3svh,41px) var(--pad) 6px}
-  .kicker {font-size: clamp(9px,2.45vw,11px); gap: 11px; letter-spacing: .15em}
-  .kicker i {width: 22px}
-  .panels :is(h1,h2) {font-size: min(11.2vw,6.45svh,76px); margin-top: 1.7svh}
-  .intro p {font-size: clamp(14px,3.68vw,19px); line-height: 1.5; margin-top: 1.94svh; max-width: 32em}
-  .actions {margin-top: 2svh; gap: 22px}
-  .cta {font-size: 14px; min-height: 46px; gap: 15px}
-  .step {font-size: 14px; gap: 7px}
-  .fine {font-size: 11px; margin-top: 10px}
-  .explore {display: none}
-  .stage {flex: 1; margin: 0; width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; container-type: size}
+  .intro {flex: none; align-items: center; text-align: center; margin: 0; padding: clamp(26px,5svh,60px) var(--pad) 0}
+  .kicker {justify-content: center; font-size: clamp(10px,2.65vw,12px); gap: 14px; letter-spacing: .17em}
+  .kicker i {width: 27px}
+  .kicker i:last-child {display: block; transform: rotate(180deg)}
+  .kicker span, .fine b + a, .explore {display: none}
+  .panels :is(h1,h2) {font-size: min(11.6vw,7.1svh,76px); margin: 2.25svh 0 0}
+  .intro p {font-size: clamp(15px,4.15vw,19px); line-height: 1.52; margin: 2.35svh auto 0; max-width: 23em; text-wrap: balance}
+  .actions {margin-top: 3svh; gap: 12px; justify-content: center}
+  .cta, .step {font-size: clamp(14px,3.7vw,16px); min-height: 50px; gap: 10px; padding-inline: clamp(14px,4.3vw,23px)}
+  .step {border: 1px solid #e9bd8059; border-radius: 5px}
+  .fine {display: flex; align-items: center; font-size: clamp(12px,3.1vw,14px); margin-top: 1.7svh}
+  .fine span {display: inline}
+  .fine b {color: var(--trim); padding-inline: 12px}
+  .fine a {padding-block: 10px; margin-block: -10px}
+  .stage {flex: 1; margin: 2svh 0 0; width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; container-type: size}
   .stage::before {
     inset: -42% -22% -22%;
     opacity: .92;
     mask-image: linear-gradient(transparent 25%, #000 38%);
   }
   .model {
-    width: min(112vw,98cqh);
+    width: min(110vw,96cqh);
     flex-shrink: 0;
     max-height: none;
-    transform: translateY(-1%);
-    mask-image: linear-gradient(transparent,#000 10%,#000 81%,transparent 98%);
+    mask-image: linear-gradient(transparent,#000 13%,#000 81%,transparent 98%);
   }
-  .finishes {top: 4%; right: 3vw; padding: 2px}
-  .finishes button {font-size: 11px; gap: 5px; padding: 0 7px; min-height: 36px}
-  .finishes button::before {width: 8px; height: 8px}
+  .feature[data-animated="true"][data-chapter="0"] .finishes {display: none}
+  /* Leave the sculpture and nozzle clear as the camera zooms in. */
+  .finishes {top: 50%; transform: translateY(-50%); right: var(--pad); padding: 2px; flex-direction: column; border-radius: 30px}
+  .finishes button {font-size: 0; gap: 0; justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 50%}
+  .finishes button::before {width: 22px; height: 22px}
+  .finishes [aria-pressed="true"]::before {outline: 2px solid var(--trim); outline-offset: 4px}
   .stage figcaption {bottom: 2.7%; font-size: 10px; gap: 10px}
 }
-@media (max-width: 380px) {
-  .actions {gap: 12px}
-  .step {font-size: 12px; gap: 4px}
-  .cta {font-size: 13px; gap: 7px; padding: 0 11px}
+@media (max-width: 374px) {
+  .actions {gap: 9px}
+  .cta, .step {font-size: 13px; gap: 6px; padding-inline: 11px}
+  .intro p {font-size: 14px}
 }
 @media (max-height: 740px) and (max-width: 760px) {
-  .intro {padding-top: 13px}
-  .intro p {margin-top: 11px; line-height: 1.4; font-size: 13px}
-  .fine {margin-top: 7px}
-  .actions {margin-top: 11px}
-  .cta {min-height: 42px}
-  .finishes button {font-size: 10px; padding-inline: 6px; min-height: 33px}
+  .intro {padding-top: 4.4svh}
+  .intro p {margin-top: 2svh; line-height: 1.45}
+  .actions {margin-top: 2.75svh}
+  .cta, .step {min-height: 46px}
 }
-@media (max-height: 690px) and (min-width: 761px), (max-height: 479px) and (min-width: 621px) {
+@media (max-height: 690px) and (min-width: 761px), (max-height: 479px) and (min-width: 560px) {
   .intro {padding-block: 14px}
   .panels :is(h1,h2) {font-size: min(5.72vw,11.7svh); margin-top: 12px}
   .intro p {margin-top: 13px; font-size: 14px; line-height: 1.45}
@@ -269,23 +274,22 @@
   .actions {gap: 16px}
   .cta {min-height: 44px; font-size: 14px; padding-inline: 14px}
   .finishes {right: 3vw}
-  .finishes button {min-height: 33px; font-size: 11px; padding: 0 8px}
+  .finishes button {min-height: 44px; font-size: 11px; padding: 0 8px}
   .stage figcaption {font-size: 10px; bottom: 3%}
 }
-@media (max-height: 420px) and (min-width: 621px) {
-  .pin {min-height: 300px; top: min(var(--nav), calc(100svh - 300px))}
+@media (max-height: 420px) and (min-width: 560px) {
+  .pin {min-height: 260px; top: min(var(--nav), calc(100svh - 260px))}
   .actions {gap: 10px; margin-top: 10px}
   .cta {font-size: 13px; gap: 6px; padding-inline: 10px}
   .step {font-size: 12px; gap: 5px}
   .intro p {font-size: 13px; line-height: 1.4}
 }
-@media (max-height: 380px), (max-height: 610px) and (max-width: 620px) {
+@media (max-height: 380px) {
   .kicker {display: none}
   .panels :is(h1,h2) {margin-top: 0}
 }
-@media (max-height: 610px) and (max-width: 760px) and (min-height: 480px), (max-height: 479px) and (max-width: 620px) {
+@media (max-height: 610px) and (max-width: 760px) and (min-height: 480px), (max-height: 479px) and (max-width: 559px) {
   .pin {min-height: 504px; top: min(var(--nav),calc(100svh - 504px))}
-  .finishes {top: 1%}
   .feature {height: calc(165svh + 640px)}
 }
 .feature[data-animated="false"] {height: auto}
