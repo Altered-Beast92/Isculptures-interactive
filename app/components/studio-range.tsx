@@ -24,7 +24,7 @@ const collections = {
 };
 
 export default function StudioRange({ collection }: { collection: keyof typeof collections }) {
-  return <div className={styles.grid}>
+  return <div className={styles.grid} data-collection={collection}>
     {collections[collection].map(({ href, title, description, photo }) =>
       <a href={href} key={href} data-reveal>
         <div className={styles.photo}>

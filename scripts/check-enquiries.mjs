@@ -62,30 +62,87 @@ async function check(service, route, detailed, [width, height]) {
   const events = name => page.evaluate(key => window.dataLayer.filter(args => args[0] === 'event' && args[1] === key).map(args => args[2]), name);
   const field = name => page.locator('#project-enquiry-form [name="' + name + '"]');
   const fits = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow');
+  const sticky = page.locator('.mobile-cta');
+  const activate = link => width < 1000 ? link.tap() : link.click();
+  const call = async link => {
+    assert.equal(await link.getAttribute('href'), 'tel:+61437383684');
+    const before = (await events('conversion')).length;
+    await activate(link);
+    assert.deepEqual((await events('conversion')).slice(before).map(event => event.send_to),
+      ['AW-16848127291/XmQECJL_nL8dELuK6OE-'], 'Expected one phone conversion for ' + link);
+  };
+  const openQuote = async link => {
+    const beforeQuote = await events('conversion');
+    await activate(link);
+    await page.waitForURL('**#quote');
+    await page.waitForFunction(() => {
+      const heading = document.querySelector('#service-quote-title').getBoundingClientRect();
+      return heading.top >= document.querySelector('.studio-header').getBoundingClientRect().bottom && heading.bottom <= innerHeight;
+    });
+    await sticky.waitFor({ state: 'hidden' });
+    assert.deepEqual(await events('conversion'), beforeQuote, 'Opening the form counted as a conversion');
+  };
   const path = '/pages/' + service;
   try {
     const verified = page.waitForResponse(response => response.url().endsWith('/api/enquiry/ticket') && response.request().method() === 'POST');
     await page.goto(origin + path + '?utm_source=google&utm_medium=cpc&utm_campaign=studio-test&gclid=mock-click');
     await page.waitForFunction(() => sessionStorage.getItem('isculptures-attribution'));
     await page.evaluate(() => document.fonts.ready);
+    if (process.env.VERCEL_ENV === 'production') {
+      const configs = await page.evaluate(() => window.dataLayer.filter(args => args[0] === 'config').map(args => args[1]));
+      assert.deepEqual(configs, ['GT-M6JLBKMS'], 'Expected the production Google tag to be configured once');
+    }
     const hero = page.locator('main header a[href="#quote"]');
+    const phone = page.locator('main header a[href^="tel:"]');
+    assert.equal((await events('conversion')).length, 0, 'Page load counted as a conversion');
+    assert.match(await hero.innerText(), /Get a free mockup and quote/);
+    if (service === 'wholesale') {
+      assert.ok(await page.locator('main a[href="#range"]').filter({ hasText: 'View range' }).isVisible());
+      assert.ok(await page.locator('#range').isVisible());
+    }
     if (!detailed) {
-      for (const [w, h] of sizes) {
+      for (const [w, h] of [...sizes, [360, 800]]) {
         await page.setViewportSize({ width: w, height: h });
         await fits();
-        const box = await hero.boundingBox();
-        assert.ok(box && box.y + box.height <= h && box.height >= 44, 'Primary action outside first screen at ' + w);
+        const header = await page.locator('.studio-header').boundingBox();
+        for (const action of [hero, phone]) {
+          const box = await action.boundingBox();
+          assert.ok(box && box.x >= 0 && box.x + box.width <= w && box.y >= header.y + header.height &&
+            box.y + box.height <= h && box.height >= 44 && box.width >= 44,
+            'Action too small or outside first screen at ' + w + ': ' + action);
+        }
       }
+      // Exercise the in-page links and the bar between quote actions at 360×800.
+      await sticky.waitFor({ state: 'hidden' });
+      await call(phone);
+      if (service === 'wholesale') {
+        await activate(page.locator('main a[href="#range"]'));
+        await page.waitForURL('**#range');
+      }
+      const gallery = page.locator('#range a img, .example-grid img');
+      const count = await gallery.count();
+      if (service === 'wholesale' || service === 'bonbonniere-custom') assert.ok(count > 0);
+      for (const image of await gallery.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(node => node.decode());
+        assert.ok(await image.evaluate(node => node.clientHeight > 0 && node.naturalWidth > 0));
+      }
+      await call(page.locator('#quote a[href^="tel:"]'));
+      await call(page.locator('main section:not(#quote) a[href^="tel:"]'));
+      await call(page.locator('footer a[href^="tel:"]'));
+      await page.locator('#service-process-title, #service-work-title, #service-faq-title').first().evaluate(node => node.scrollIntoView());
+      await sticky.waitFor({ state: 'visible' });
+      await fits();
+      await call(sticky.locator('a[href^="tel:"]'));
+      await openQuote(sticky.locator('a[href="#quote"]'));
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.setViewportSize({ width, height });
     }
     await fits();
     await page.locator('main header img').evaluate(image => image.decode());
-    assert.ok(!await page.locator('.mobile-cta').isVisible(), 'Duplicate sticky action');
-    await page.locator('.studio-phone').click();
-    assert.deepEqual((await events('conversion')).map(event => event.send_to), ['AW-16848127291/XmQECJL_nL8dELuK6OE-']);
-    await hero.click();
-    await page.waitForURL('**#quote');
-    await page.locator('.mobile-cta').waitFor({ state: 'hidden' });
+    await sticky.waitFor({ state: 'hidden' });
+    await call(page.locator('.studio-phone'));
+    await openQuote(hero);
     assert.equal(await field('route').inputValue(), route);
     const prompt = await field('brief').getAttribute('placeholder');
     const brief = 'Example private gift project';
@@ -112,6 +169,7 @@ async function check(service, route, detailed, [width, height]) {
     const send = page.locator('form button[type="submit"]');
     await send.click();
     await page.locator('[name="brief"]:focus').waitFor();
+    await sticky.waitFor({ state: 'hidden' });
     assert.equal(await page.locator('.field-error:visible').count(), 3);
     assert.equal(posts.length, 0);
     await field('brief').fill(brief);
