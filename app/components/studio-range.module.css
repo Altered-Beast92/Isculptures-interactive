@@ -20,6 +20,8 @@
   text-decoration:none;
 }
 .photo {position:relative;overflow:hidden;aspect-ratio:1.18;background:#241d17}
+/* Reserve the card size without fetching the entire catalogue below the quote form. */
+.grid[data-collection="wholesale"] .photo {content-visibility:auto}
 .photo img {width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s cubic-bezier(.2,.65,.25,1)}
 .photo img[src*="personalised-christmas-tree"] {object-position:50% 36%}
 .photo span {position:absolute;bottom:12px;left:12px;color:#fff9f3;background:#15110ee6;padding:4px 9px;border-radius:3px;font-size:11px;letter-spacing:.03em}

@@ -4,10 +4,11 @@ import { CUSTOMER_TYPES, HEARD_FROM, EXTENSIONS, IMAGE_EXTENSIONS, MAX_FILES, MA
 import { materialChoices, type MaterialChoice } from '../../lib/materials';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import RouteIcon from './route-icons';
 import PrintComplete from './print-complete';
 import { enquirySource, track, trackEnquiryConversion } from '../../lib/analytics';
 const ModelPreview = dynamic(() => import('./model-preview'), { ssr: false });
+// The category picker only appears on the detailed enquiry page.
+const RouteIcon = dynamic(() => import('./route-icons'));
 
 type Config = { available: boolean; uploads: boolean; turnstileSiteKey?: string };
 type TurnstileAPI = { render: (element: HTMLElement, options: Record<string, unknown>) => string; remove: (id: string) => void };

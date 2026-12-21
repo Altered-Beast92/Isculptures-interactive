@@ -103,8 +103,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       ...related.map(item => ({ href: '/guides/' + item.slug, title: item.title })),
       ...next.map(item => ({ href: '/pages/' + item.slug, title: item.heading ?? item.title })),
     ];
-    const button = <a className={styles.button} href="#quote">{service.cta} <span aria-hidden="true">↓</span></a>;
-    return <main id="main-content" className={styles.page}>
+    // The design enquiry for custom toys keeps its own invitation and mockup note.
+    const offer = quick.route === 'supply' || quick.route === 'bulk';
+    return <main id="main-content" className={offer ? `${styles.page} ${styles.offer}` : styles.page}>
       <article>
         <header className={styles.hero}>
           <div className={styles.frame}>
@@ -117,16 +118,20 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <div className={styles.summary}>
                 <p>{service.intro}</p>
                 <div className={styles.actions}>
-                  {button}
-                  {service.crossLink
-                    ? <a className={styles.crossLink} href={service.crossLink.href}>{service.crossLink.text} <span aria-hidden="true">{service.crossLink.href.startsWith('#') ? '↓' : '→'}</span></a>
-                    : <a className={styles.phone} href={'tel:' + CONTACT.tel}>Call {CONTACT.phone}</a>}
+                  <a className={styles.button} href="#quote">{offer ? 'Get a free mockup and quote' : service.cta} <span aria-hidden="true">↓</span></a>
+                  <a className={styles.phone} href={'tel:' + CONTACT.tel} aria-label={'Call ' + CONTACT.phone}>
+                    {offer && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                      <path d="M3 3h4l2 5-2 3q2 4 6 6l3-2 5 2v4C11 23 1 13 3 3Z"/>
+                    </svg>}
+                    Call <span>{CONTACT.phone}</span>
+                  </a>
                 </div>
-                <p className={styles.mockup}>Free design mockup with your quote</p>
+                {service.crossLink && <a className={styles.crossLink} href={service.crossLink.href}>{service.crossLink.text} <span aria-hidden="true">{service.crossLink.href.startsWith('#') ? '↓' : '→'}</span></a>}
+                {!offer && <p className={styles.mockup}>Free design mockup with your quote</p>}
               </div>
               <figure className={styles.feature}>
                 <img src={photo.src} srcSet={`${photo.smallSrc} ${photo.smallWidth}w, ${photo.src} ${photo.width}w`}
-                  sizes="(max-width: 800px) 92vw, (max-width: 1600px) 46vw, 720px"
+                  sizes="(max-width: 800px) 88vw, (max-width: 1050px) calc(44.4vw - 16px), (max-width: 1780px) 44.4vw, 791px"
                   alt={photo.alt} width={photo.width} height={photo.height} fetchPriority="high"
                   style={service.hero?.position ? { objectPosition: service.hero.position } : undefined}/>
                 {slug === 'trophies-awards' ? <figcaption><a href="/work/presentation-trophies">AI studio visualisation · See original photo <span aria-hidden="true">↗</span></a></figcaption>
@@ -138,7 +143,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        <section className={styles.quote} id="quote" aria-labelledby="service-quote-title">
+        <section className={styles.quote} id="quote" tabIndex={-1} aria-labelledby="service-quote-title">
           <div className={styles.frame}>
             <div className={styles.quoteIntro}>
               <p className={styles.eyebrow}>No 3D file needed</p>

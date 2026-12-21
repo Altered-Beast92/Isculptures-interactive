@@ -23,7 +23,9 @@ export default function ExampleGrid({ items }: { items: NonNullable<Service['exa
   return <div className="portfolio-grid example-grid">{cards.map(card => 'todo' in card
     ? <div key={card.todo} className="portfolio-card example-todo" role="note"><div><p className="section-tag">TODO · DEVELOPMENT ONLY</p><h3>{card.todo}</h3><p>Shown only in development until the photo is added. See the TODO in content/services.ts.</p></div></div>
     : <a className="portfolio-card" href={card.href} key={card.href}>
-      <img src={card.photo.src} srcSet={card.photo.smallWidth && card.photo.width && card.photo.smallWidth < card.photo.width ? `${card.photo.src.replace('.webp', '-small.webp')} ${card.photo.smallWidth}w, ${card.photo.src} ${card.photo.width}w` : undefined} sizes="(max-width: 700px) 80vw, (max-width: 1000px) 44vw, 30vw" alt={card.photo.alt ?? card.title} width={card.photo.width} height={card.photo.height} loading="lazy"/>
+      <picture>
+        <img src={card.photo.src} srcSet={card.photo.smallWidth && card.photo.width && card.photo.smallWidth < card.photo.width ? `${card.photo.src.replace('.webp', '-small.webp')} ${card.photo.smallWidth}w, ${card.photo.src} ${card.photo.width}w` : undefined} sizes="(max-width: 700px) 88vw, (max-width: 1000px) 44vw, 30vw" alt={card.photo.alt ?? card.title} width={card.photo.width} height={card.photo.height} loading="lazy"/>
+      </picture>
       <div>{card.label && <p className="section-tag example-label">{card.label.toUpperCase()}</p>}<h3>{card.title} <span aria-hidden="true">↗</span></h3><p>{card.summary}</p></div>
     </a>)}</div>;
 }
