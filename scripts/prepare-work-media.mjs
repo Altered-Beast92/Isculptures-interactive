@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 const source = process.argv[2];
 if (!source) throw new Error('Pass the supplied media directory.');
@@ -16,11 +16,16 @@ const assets = [
   ['red-gift-box', 'Red_Valentine_s_Chocolate_Gift_Box_with_White_Ribbon_and_Customisable_Plaque.jpg', 'Red heart-shaped gift box with a white ribbon and message plaque'],
 ];
 await mkdir('public/work', { recursive: true });
-const media = {};
+const media = JSON.parse(await readFile('content/work-media.json', 'utf8'));
 const manifest = [];
 for (const [id, filename, alt] of assets) {
   const file = path.join(source, filename);
   const output = `public/work/${id}.webp`;
+  // Never restore customer names by overwriting a manually revised photo.
+  if (media[id]?.src.startsWith(`/work/${id}.webp?v=`)) {
+    manifest.push({ source: filename, output, bytes: (await stat(output)).size });
+    continue;
+  }
   const info = await sharp(file).rotate().resize({ width: 1200, height: 1500, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(output);
   const small = await sharp(file).rotate().resize({ width: 640, height: 800, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`public/work/${id}-small.webp`);
   media[id] = { src: `/work/${id}.webp`, alt, width: info.width, height: info.height, smallWidth: small.width };

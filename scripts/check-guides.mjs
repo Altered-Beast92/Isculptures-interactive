@@ -115,7 +115,10 @@ for (const guide of guides) {
     const { source, key, index = 0 } = guide.hero;
     const photo = source === 'work' ? workMedia[key] : source === 'product' ? productMedia[key]?.[index] : null;
     if (!photo) errors.push(`${tag}: hero photo ${source}:${key}${source === 'product' ? '#' + index : ''} does not exist`);
-    else for (const file of [photo.src, photo.src.replace('.webp', '-small.webp')]) if (!fs.existsSync(path.join(root, 'public', file))) errors.push(`${tag}: hero file public${file} is missing`);
+    else for (const file of [photo.src, photo.src.replace('.webp', '-small.webp')]) {
+      const pathname = new URL(file, 'https://isculptures.com.au').pathname;
+      if (!fs.existsSync(path.join(root, 'public', pathname))) errors.push(`${tag}: hero file public${pathname} is missing`);
+    }
   }
 
   checkWording(tag, 'its metadata in content/guides.ts', metadataText(guide));
