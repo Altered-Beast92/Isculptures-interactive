@@ -61,7 +61,9 @@ export default function OccasionHero() {
     const image = picture.current!;
     const surface = canvas.current!;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mobile = window.matchMedia('(max-width: 760px)');
+    // Phones, upright or on their side, keep the prepared frames. Starting the live scene there
+    // blocks the page for about a second, just as visitors reach for the quote button.
+    const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const lifetime = new AbortController();
     const signal = lifetime.signal;
@@ -195,7 +197,7 @@ export default function OccasionHero() {
 
     let loading = false, supported: boolean | undefined;
     async function upgrade() {
-      if (signal.aborted || motion.matches || saveData || loading || scene) return;
+      if (signal.aborted || motion.matches || mobile.matches || saveData || loading || scene) return;
       loading = true;
       try {
         supported ??= hardwareRendererAvailable();
@@ -226,7 +228,7 @@ export default function OccasionHero() {
 
     let deferred = 0, inView = false;
     function scheduleUpgrade() {
-      if (!inView || document.hidden || scene || loading || supported === false || motion.matches || saveData) return;
+      if (!inView || document.hidden || scene || loading || supported === false || motion.matches || mobile.matches || saveData) return;
       cancelAnimationFrame(deferred);
       deferred = requestAnimationFrame(() => { deferred = requestAnimationFrame(upgrade); });
     }
@@ -257,6 +259,8 @@ export default function OccasionHero() {
     window.addEventListener('scroll', queue, { passive: true, signal });
     document.addEventListener('visibilitychange', () => { layout(); scheduleUpgrade(); }, { signal });
     motion.addEventListener('change', preference, { signal });
+    // A desktop window widened past the phone layout can still move up to the live scene.
+    mobile.addEventListener('change', scheduleUpgrade, { signal });
     surface.addEventListener('webglcontextlost', fallback, { signal });
     return () => {
       lifetime.abort();

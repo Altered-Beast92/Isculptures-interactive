@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/work/(.*)",
+      "source": "/work/(.*\\.webp)",
       "headers": [
         {
           "key": "Cache-Control",

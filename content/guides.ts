@@ -22,7 +22,7 @@ const occasionGuides: Guide[] = [
     summary: 'Baby shower favours and a keepsake for the parents: choosing a piece, working out quantities, wording before the name is final, and timing your order.',
     category: 'BABY SHOWERS', image: 'gift-boxes', project: 'personalised-gift-boxes',
     service: 'bonbonniere-custom', serviceLabel: 'Personalised keepsakes', enquiryRoute: 'bulk',
-    updated: '2026-12-16',
+    updated: '2026-12-22',
     readMinutes: 7,
     takeaways: [
       'Keep guest favours and a keepsake for the parents separate in your brief: different wording, and sometimes a different colour or box.',
@@ -30,15 +30,16 @@ const occasionGuides: Guide[] = [
       'If the baby’s name isn’t final, use the parents’ names or the date on the favours and save the name for the parents’ keepsake.',
       'Plan from the delivery date. As of November 2026, Australia Post gives Parcel Post 2 to 4 business days within a state and 3 to 6 interstate.',
     ],
-    products: ['personalised-rose-sculpture', 'first-tooth-favour-tag'],
-    hero: { source: 'product', key: 'personalised-rose-sculpture', index: 0 },
+    // The rose's only photo is a memorial order, so the text links to the rose and no photo shows it here.
+    products: ['first-tooth-favour-tag'],
+    hero: { source: 'product', key: 'first-tooth-favour-tag', index: 0 },
   },
   {
     slug: 'personalised-wedding-bonbonniere', title: 'Wedding bonbonniere ideas and how many to order',
     summary: 'Six wedding bonbonniere ideas from our catalogue and gallery, with set prices, guest-count maths, timing and packing for your wedding.',
     category: 'WEDDINGS', image: 'event-favours', project: 'ribbon-finished-event-favours',
     service: 'wedding-bonbonniere', serviceLabel: 'Wedding bonbonniere', enquiryRoute: 'bulk',
-    updated: '2026-12-18',
+    updated: '2026-12-22',
     readMinutes: 6,
     takeaways: [
       'You can add individual clear boxes and ribbon to your wedding favours. We’ll confirm packaging and any costs in your quote.',
@@ -46,7 +47,8 @@ const occasionGuides: Guide[] = [
       'Count one per guest when each favour carries a name, or one per couple, then add spares: 60 couples plus 4 spares is 64 pieces.',
       'Allow at least two weeks, up to a month for a larger batch, and at least three weeks for 50 pieces or more.',
     ],
-    products: ['personalised-rose-sculpture', 'st-gabriel-icon-bonbonniere'],
+    // The rose is linked in the text only: its one photo is a memorial order, not a wedding.
+    products: ['st-gabriel-icon-bonbonniere'],
     hero: { source: 'work', key: 'event-favours' },
   },
   {

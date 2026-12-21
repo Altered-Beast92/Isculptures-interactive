@@ -2,9 +2,9 @@ import type { Category, Project } from './types';
 import media from './work-media.json';
 // Photographed work examples, not quantified case studies.
 export const projects: Project[] = [
-  { slug: 'personalised-rose-sculptures', title: 'Personalised rose sculptures', category: 'printing', featured: true,
-    summary: 'Yellow rose sculptures on black bases, each with its own personalised wording.',
-    description: 'One rose design printed as a batch, with different wording on each base. If you’d like something similar, send us the colour, wording and quantity, and we’ll quote the design and presentation.',
+  { slug: 'personalised-rose-sculptures', updated: '2026-12-22', title: 'Personalised rose sculptures', category: 'printing', featured: true,
+    summary: 'A matching batch of yellow rose sculptures on black bases, with the same personalised wording on each.',
+    description: 'One rose design printed as a batch, with the same wording on every base. Yours can match like these, or each base can carry a different name. If you’d like something similar, send us the colour, wording and quantity, and we’ll quote the design and presentation.',
     tags: ['Custom sculptures', 'Personalised bases', 'Batch orders'],
     images: [media['yellow-rose-sculptures']] },
   { slug: 'personalised-favour-tags', title: 'Personalised favour tags', category: 'events',
