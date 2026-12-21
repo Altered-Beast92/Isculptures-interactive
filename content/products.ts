@@ -11,6 +11,7 @@ export type ProductSize = { label: string; price: number };
 export type Product = {
   slug: string;
   title: string;
+  searchTitle?: string;
   /** Short line for cards and the meta description. */
   summary: string;
   /** Body copy, written for the site rather than lifted from the listing. */
@@ -59,7 +60,8 @@ export const products: Product[] = [
   },
   {
     slug: 'jesus-christ-sacred-heart', title: 'Jesus Christ “Sacred Heart” statue', listingId: '1893943095',
-    summary: 'A standing Sacred Heart statue with arms outstretched, printed to order in a range of colours.',
+    searchTitle: 'Sacred Heart of Jesus statue | 15–30 cm',
+    summary: 'Choose a 15, 20, 25 or 30 cm Sacred Heart of Jesus statue. Compare prices and finishes for a home altar or parish order. Printed in Sydney and shipped Australia-wide.',
     intro: 'Jesus stands with arms open and the Sacred Heart shown at the centre of the robe. Choose a 15cm to 30cm size and a colour.',
     sizes: STATUE_SIZES, colours: STATUE_COLOURS, enquiryRoute: 'bulk',
     reviews: ['judgeme-anthony-j', 'judgeme-nicole-s'],
@@ -155,7 +157,7 @@ export const products: Product[] = [
   },
   {
     slug: 'saint-dominic-de-guzman-statue', title: 'Saint Dominic de Guzmán statue', listingId: '1887372006',
-    summary: 'The founder of the Dominican Order in contemplation, printed to order from 15cm to 30cm.',
+    summary: 'Compare Saint Dominic de Guzmán statues in four heights from 15 to 30 cm. Choose a finish for a home altar or church shop. Printed to order in Sydney.',
     intro: 'Saint Dominic, founder of the Dominican Order, is shown in his friar’s habit. Choose a 15cm to 30cm size and a colour.',
     sizes: [{ label: '15cm', price: 30 }, { label: '20cm', price: 55 }, { label: '25cm', price: 85 }, { label: '30cm', price: 105 }],
     colours: STATUE_COLOURS, enquiryRoute: 'bulk',
@@ -163,7 +165,8 @@ export const products: Product[] = [
   },
   {
     slug: 'immaculate-mary-statue', title: 'Immaculate Mary statue, defeating the serpent', listingId: '1901591525',
-    summary: 'The Virgin Mary standing victorious over the serpent, 15cm to 30cm in a range of colours.',
+    searchTitle: 'Virgin Mary statue | Immaculate Mary, 15–30 cm',
+    summary: 'Compare four sizes of this Immaculate Mary statue showing the Virgin Mary standing over the serpent. Choose a finish for a home altar or parish. Made in Sydney.',
     intro: 'The Virgin Mary stands over the serpent with hands open, in the Immaculate Conception tradition. Choose a 15cm to 30cm size and a colour.',
     sizes: [{ label: '15cm', price: 25 }, { label: '20cm', price: 55 }, { label: '25cm', price: 75 }, { label: '30cm', price: 95 }],
     colours: STATUE_COLOURS, enquiryRoute: 'bulk',

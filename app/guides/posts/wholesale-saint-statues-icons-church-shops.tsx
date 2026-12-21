@@ -73,6 +73,13 @@ export default function WholesaleSaintStatuesIcons() {
         gives one saint a gift price and a display price on the same shelf.
       </p>
       <p>
+        For a mixed shelf, compare the <a href="/products/jesus-christ-sacred-heart">Sacred Heart of Jesus</a>,{' '}
+        <a href="/products/immaculate-mary-statue">Immaculate Mary</a> and{' '}
+        <a href="/products/saint-dominic-de-guzman-statue">Saint Dominic</a> at the same height.
+        All three come in 15, 20, 25 and 30 cm. Measure the clear space between shelves and leave room
+        to lift each piece out. Ask for a mixed quote with a separate count for each design.
+      </p>
+      <p>
         Colour is the other choice. Our catalogue colours include white, marble, bone white/beige, silk gold, silk white, silk
         bronze and matte gold, along with brighter colours and wood. A shelf of one saint in white and silk gold reads more
         clearly than six colours of the same figure, and a short colour list keeps the quote simple.

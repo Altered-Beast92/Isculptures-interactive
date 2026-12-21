@@ -12,6 +12,11 @@ export default function CustomTrophiesCorporateAwards() {
         brief, and how an annual award gets reordered year after year.
       </p>
 
+      <p>
+        See the <a href="/work/presentation-trophies">three gold trophies with teal bases</a> we made as a set.
+        The lettering is raised from the base. For a new set, send the longest name or category first so we can
+        check the spacing in the mockup before you finalise the list.
+      </p>
       <h2>Who orders custom trophies</h2>
       <p>
         Corporate award nights, staff recognition evenings, sports days, junior club presentations, conferences and industry
