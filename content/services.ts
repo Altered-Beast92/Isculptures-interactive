@@ -50,13 +50,13 @@ const FAVOUR_PACKAGING = {
 export const services: Service[] = [
   {
     slug: 'wholesale', updated: '2026-12-21', route: 'supply',
-    title: 'Bulk 3D printing & wholesale orders in Sydney',
+    title: 'Bulk 3D printing in Sydney from 10 pieces',
     heading: 'Bulk & wholesale 3D printing',
-    description: 'Compare small batch 3D printing and larger production runs for your shop or brand. We print gifts, souvenirs and collectibles in Sydney and deliver Australia-wide.',
+    description: 'Plan a wholesale order from 10 pieces. Compare two batch sizes and get a free mockup for gifts, collectibles or retail stock. Australia-wide delivery from Sydney.',
     eyebrow: 'BULK & WHOLESALE',
-    intro: 'Stock your shop with custom collectibles or order branded merchandise in batches from 10 pieces. Compare two quantities in one quote.',
+    intro: 'Order custom collectibles or branded merchandise from 10 pieces. Send a sketch, photo or 3D file and compare two quantities in one quote.',
     cta: 'Get a bulk quote',
-    crossLink: { text: 'View range', href: '#range' },
+    crossLink: { text: 'View range, prices and budget calculator', href: '#range' },
     highlights: [
       { icon: 'layers', label: 'Custom batches', value: 'From 10 pieces' },
       { icon: 'compare', label: 'Unit cost', value: 'Compare two quantities' },
@@ -82,6 +82,7 @@ export const services: Service[] = [
       { question: 'Can we order something outside your catalogue?', answer: 'Yes. Send an original sketch, a photo or a description of your idea with the size, quantity and delivery date. We can also work from your STL, OBJ or 3MF file. We’ll check the design and quote any modelling costs before you commit.' },
       { question: 'Can we get photos for our online shop?', answer: 'Yes. Tell us which pieces you plan to stock and we can provide photos for your store listings.' },
       { question: 'Can we mix products, sizes or colours?', answer: 'Yes. List the quantity for each design, size and colour. Custom batches start at 10 pieces. We’ll confirm how the minimum applies to each design and quote any individual packaging separately.' },
+      { question: 'How do I compare the cost of two batch sizes?', answer: 'Use the same design, size and finish for both quantities. Ask for printing, design and freight as separate amounts. Divide the printing cost by the number of pieces, then check the full delivered total against your budget.', link: { text: 'Calculate your budget per piece', href: '#budget' } },
       { question: 'What affects the wholesale price?', answer: 'Size, detail, material and printing time all affect the unit cost. Tell us if you need individual boxes or a particular retail price point so we can suggest a practical size and finish.', link: { text: 'See how bulk pricing works', href: '/guides/what-affects-bulk-3d-printing-cost' } },
       { question: 'Can we reorder when stock runs low?', answer: 'Yes. Give us your previous order reference and any changes. For regular replenishment, share an estimate of how many pieces you’ll need per delivery.', link: { text: 'Plan repeat production', href: '/pages/ongoing-supply' } },
     ],
@@ -200,6 +201,7 @@ export const services: Service[] = [
     intro: 'Give each guest a 3D printed rose, heart-shaped box or custom favour with your names and wedding date.',
     sections: [],
     cta: 'Get a wedding favour quote',
+    crossLink: { text: 'Compare rose pack prices', href: '#pack-prices' },
     highlights: [
       { icon: 'gift', label: 'Boxed roses with names', value: 'From AU$11 each' },
       ...CUSTOM_PRICING,
@@ -211,8 +213,7 @@ export const services: Service[] = [
     ],
     // The wedding guide's own cover is the baptism favours, and this page shows wedding photos only.
     guideCovers: { 'personalised-wedding-bonbonniere': { source: 'work', key: 'pink-gift-box' } },
-    // The yellow roses photo (personalised-rose-sculpture, yellow-rose-sculptures) is a memorial order, not a
-    // wedding: every base reads "Our Co Pilot Dr Jana Matthews". Keep it off this page.
+    // Keep the memorial rose photo off the wedding page. Link to the pack prices in text.
     hero: { source: 'work', key: 'gift-boxes', href: '/work/personalised-gift-boxes', caption: 'Heart-shaped boxes with your wording' },
     // Wedding photos only. The boxed favours with ribbon photo (event-favours) is left off: every base in it
     // reads "Baptism of", so it sits on the christening page instead. The heart boxes are the main photo.
@@ -243,6 +244,7 @@ export const services: Service[] = [
     eyebrow: 'RELIGIOUS KEEPSAKES',
     intro: 'Choose a 3D printed icon for your family or parish. Personalise your christening or baptism favours with a name or ceremony date.',
     cta: 'Get a bonbonniere quote',
+    crossLink: { text: 'Compare coaster pack prices', href: '#pack-prices' },
     sections: [],
     facts: [
       { label: 'Occasions', value: 'Christenings, baptisms, First Holy Communion and parish events' },
@@ -251,7 +253,7 @@ export const services: Service[] = [
     ],
     highlights: CUSTOM_PRICING,
     hero: { source: 'product', key: 'st-gabriel-icon-bonbonniere', href: '/products/st-gabriel-icon-bonbonniere', caption: 'Saint Gabriel icon with optional gift box' },
-    examples: [{ work: 'ribbon-finished-event-favours' }, { work: 'personalised-boxed-keepsakes' }, { work: 'commemorative-religious-icons' }],
+    examples: [{ product: 'christening-coaster-bonbonniere', label: 'For a baptism', summary: 'A cross and dove on a 10 cm coaster, with space for a name and date.' }, { work: 'ribbon-finished-event-favours' }, { work: 'personalised-boxed-keepsakes' }, { work: 'commemorative-religious-icons' }],
     quote: {
       heading: 'Plan your personalised favours',
       text: 'Tell us about the occasion and the style you like. We’ll suggest sizes and finishes and confirm timing for your event.',

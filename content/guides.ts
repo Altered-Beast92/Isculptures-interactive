@@ -52,11 +52,12 @@ const occasionGuides: Guide[] = [
   {
     slug: 'christening-baptism-keepsakes', title: 'Christening and baptism keepsakes and favours',
     summary: 'How to choose symbols, wording and packaging for christening, baptism or First Holy Communion favours and keepsakes.',
-    updated: '2026-12-18',
+    updated: '2026-12-21',
+    products: ['christening-coaster-bonbonniere', 'st-gabriel-icon-bonbonniere', 'orthodox-cross-car-hanger'],
     category: 'CHRISTENINGS & BAPTISMS', image: 'boxed-keepsakes', project: 'personalised-boxed-keepsakes',
     service: 'bonbonniere-custom', serviceLabel: 'Religious keepsakes & bonbonniere', enquiryRoute: 'bulk',
     sections: [
-      { id: 'purpose', title: 'Family keepsake or guest favours?', paragraphs: ['A piece the family keeps is different from favours handed out to guests. Tell us who gets each version, how it’ll be displayed or given out, and how many you need. You can ask about separate pieces for the family or godparents at the same time.', 'For favours, decide whether it’s one per guest or one per household. Add any spares you want to keep, and point out any versions with different names or messages.'] },
+      { id: 'purpose', title: 'Family keepsake or guest favours?', paragraphs: ['A piece the family keeps is different from favours handed out to guests. Tell us who gets each version, how it’ll be displayed or given out, and how many you need. You can ask about separate pieces for the family or godparents at the same time.', 'For a baptism lunch, a 10 cm coaster with a cross and dove sits flat at each place. A 15 cm Saint Gabriel icon stands upright and can be boxed with ribbon. For a godparent who drives, consider the two-tone Orthodox cross on a cord.', 'For favours, decide whether it’s one per guest or one per household. Add any spares you want to keep, and point out any versions with different names or messages.'] },
       { id: 'symbols', title: 'Choosing the religious imagery', paragraphs: ['If you’d like a cross, a saint or another symbol, send a clear reference and tell us which details matter to you. Traditions differ, so it’s better to show us the exact image than leave it to guesswork.', 'We’ll let you know if the reference will work at the size you want. Only send artwork you have permission to use, and check our interpretation carefully when you approve the design.'] },
       { id: 'wording', title: 'Names, dates and language', paragraphs: ['Give us the exact spelling of the name, the ceremony date and any short message, including accents, punctuation and which language it’s in. Ask how longer wording will fit before choosing a small design.', 'If the date isn’t final, say so. Choose one person to collect the family’s feedback and approve the wording. Changes after approval may affect timing and cost.'] },
       { id: 'presentation', title: 'The piece and its packaging', paragraphs: ['Individual clear gift boxes and ribbon are available. Use the photos in our boxed keepsakes gallery to show us the style you like. We’ll confirm the packaging and any costs in your quote. Boxed sets include the packaging shown in their listing.', 'Tell us if the favours will be set out at the reception, handed out after the ceremony or collected by a planner. Mention any space limits and who’s putting the final display together.'] },
@@ -70,7 +71,7 @@ export const guides: Guide[] = [
     summary: 'How to order custom trophies and corporate awards: planning from the presentation date, the winners list, embossed wording and annual reorders.',
     category: 'AWARDS & TROPHIES', image: 'presentation-trophies', project: 'presentation-trophies',
     service: 'trophies-awards', serviceLabel: 'Trophies & awards', enquiryRoute: 'supply',
-    published: '2026-11-29', updated: '2026-11-29', readMinutes: 6,
+    published: '2026-11-29', updated: '2026-12-21', readMinutes: 6,
     takeaways: [
       'Work back from the day the awards must be in your hands: at least two weeks, and at least three weeks for 50 pieces or more.',
       'The winners list, categories, wording, logo and brand colours are the whole brief, and you approve every name before printing.',
@@ -99,7 +100,7 @@ export const guides: Guide[] = [
     summary: 'Saint statues and relief icons printed in batches for church shops and religious stores: sizes, colours, feast-day timing and how to order.',
     category: 'TRADE', image: 'commemorative-icons', project: 'commemorative-religious-icons',
     service: 'wholesale', serviceLabel: 'Bulk & trade orders', enquiryRoute: 'supply',
-    published: '2026-11-22', updated: '2026-12-16', readMinutes: 6,
+    published: '2026-11-22', updated: '2026-12-21', readMinutes: 6,
     takeaways: [
       'We print saint statues and relief icons in batches for church shops and religious stores, delivered Australia-wide from Sydney.',
       'Feast dates differ by tradition: Saint Charbel is the third Sunday of July for Maronites and 24 July in the Latin calendar.',
@@ -151,7 +152,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'what-affects-bulk-3d-printing-cost', title: 'What affects the cost of bulk 3D printing?',
-    updated: '2026-12-14',
+    updated: '2026-12-21',
+    products: ['first-tooth-favour-tag', 'christening-coaster-bonbonniere'],
     summary: 'Quantity is only part of the price. Here’s how design work, size, finish, personalisation and packaging affect what you’ll pay.',
     category: 'PRICING', image: 'gift-boxes', project: 'personalised-gift-boxes',
     service: 'wholesale', serviceLabel: 'Bulk orders',
@@ -159,6 +161,7 @@ export const guides: Guide[] = [
       { id: 'design', title: 'What you’re starting with', paragraphs: ['A finished 3D model and a design we build from your sketch are very different amounts of work. Tell us what you already have and what still needs designing or personalising. Sometimes a supplied file needs changes before it can be printed.', 'Ask for design and setup costs to be shown separately from the print run. If you plan to reorder, ask which costs would come up again if the design or wording changes.'] },
       { id: 'size', title: 'Size, detail and finish', paragraphs: ['Dimensions, shape, material and finish all change how a piece is made. The price of a small version isn’t a guide to the price of a bigger one.', 'Tell us which features are essential and where you’re flexible. For a batch of mascot figures, ask us to compare a single colour with your brand colours. Keep the size and quantity the same so you can see what the colour printing adds to the quote.'] },
       { id: 'variants', title: 'Versions and personalisation', paragraphs: ['Ten identical pieces and ten pieces with different names are different jobs. Tell us how many designs, colours and wording changes there are so we can price the setup as well as the quantity.', 'The gift boxes in our gallery come in different colours, ribbons and message plaques. If you want something similar, list the exact combination rather than assuming everything in the photo is included.'] },
+      { id: 'unit-cost', title: 'How much can you spend per piece?', paragraphs: ['Start with your total budget and subtract freight, packaging and design costs. Divide what remains by the number of pieces. For example, AU$2,000 left for printing gives you a ceiling of AU$40 each for 50 pieces or AU$20 each for 100. These figures are spending limits. We price the actual design after reviewing your brief.', 'For a real comparison, look at the catalogue sets below. First tooth tags show how the price per piece changes with quantity. With christening coasters you can also compare the same quantity boxed and unboxed.'] },
       { id: 'compare', title: 'Comparing quotes', paragraphs: ['Before comparing totals, check what each quote actually includes. It’s only a fair comparison if the specification and delivery are the same.'], points: ['Design work and how many revisions', 'Quantity, size, material and finish', 'Personalisation and number of versions', 'Samples or approval steps', 'Packaging and assembly', 'Freight, tax and delivery date'] },
       { id: 'request', title: 'Getting your quote', paragraphs: ['Send your budget along with the quantity and what the pieces are for, and say whether the budget includes packaging and freight. We’ll check it’s doable and confirm pricing for your order. Every custom design is different, so there isn’t a standard price per piece.'] },
     ],

@@ -164,7 +164,7 @@
     },
     {
       "source": "/products/rear-mirror-orthodox-cross",
-      "destination": "/products",
+      "destination": "/products/orthodox-cross-car-hanger",
       "statusCode": 301
     },
     {
@@ -174,12 +174,12 @@
     },
     {
       "source": "/products/christmas-twist-off-tree",
-      "destination": "/products",
+      "destination": "/products/personalised-christmas-tree",
       "statusCode": 301
     },
     {
       "source": "/products/valentines-chocolate-personalised-gift-box",
-      "destination": "/products",
+      "destination": "/work/personalised-gift-boxes",
       "statusCode": 301
     },
     {

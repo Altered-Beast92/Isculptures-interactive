@@ -406,3 +406,17 @@ nav.breadcrumbs a{display:inline-block;padding-block:13px;margin-block:-13px}
   .service-quote .enquiry-success{flex-direction:column-reverse;align-items:flex-start;padding:22px}
   .service-faq .faq-list summary{font-size:19px}
 }
+.related-pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px;max-width:980px}
+.related-pieces a{display:flex;align-items:center;gap:18px;color:var(--studio-paper);font-weight:600}
+.related-pieces a:hover,.statue-prices a{text-decoration:underline;text-underline-offset:4px}
+.related-pieces img{object-fit:cover;object-position:center top;border-radius:8px;flex-shrink:0}
+.related-pieces small{display:block;color:var(--studio-gold);margin-top:6px;font-weight:500}
+.statue-prices{margin-top:24px;max-width:860px;border-block:1px solid var(--studio-line);padding:6px 0}
+.statue-prices summary{cursor:pointer;color:var(--studio-gold);font-weight:600;padding:14px 0}
+.statue-prices .product-sizes th:not(:first-child){text-align:right}
+.statue-prices .product-sizes th,.statue-prices .product-sizes td{letter-spacing:0;padding-inline:3px}
+@media(max-width:540px){
+  .statue-prices .product-sizes{font-size:clamp(11px,3.1vw,14px)}
+  .statue-prices .product-sizes th{font-size:inherit}
+  .statue-prices .product-sizes th:first-child{overflow-wrap:anywhere}
+}

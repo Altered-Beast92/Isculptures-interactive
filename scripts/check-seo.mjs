@@ -211,6 +211,8 @@ for (const url of urls) {
   }
   pages.set(location.pathname, { visible, url });
 }
+// Every product should be reachable from a relevant page besides the catalogue.
+const productSources = new Map([...pages.keys()].filter(path => path.startsWith('/products/')).map(path => [path, new Set()]));
 let links = 0;
 for (const { visible, url } of pages.values()) {
   for (const [tag] of visible.matchAll(/<a\b[^>]*>/g)) {
@@ -221,6 +223,8 @@ for (const { visible, url } of pages.values()) {
     const page = pages.get(target.pathname);
     assert.ok(page || fs.existsSync(path.join(root, target.pathname)), `Broken link from ${url}: ${href}`);
     if (page && target.hash) assert.ok(page.visible.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`), `Missing anchor from ${url}: ${href}`);
+    const source = new URL(url).pathname;
+    if (source !== target.pathname) productSources.get(target.pathname)?.add(source);
     links++;
   }
 }
@@ -239,6 +243,17 @@ if (indexable) {
 if (process.argv.includes('--expect-indexable')) assert.ok(indexable, 'Launch build is still noindex');
 if (process.argv.includes('--expect-noindex')) assert.ok(!indexable, 'Draft build is indexable');
 assert.match(read(path.join(root, '404.html')), /name="robots" content="[^"]*noindex/, '404 must not be indexed');
+for (const [product, sources] of productSources) {
+  assert.ok(sources.has('/products') && sources.size >= 2, 'Missing catalogue or contextual link to ' + product);
+}
+for (const [service, product] of Object.entries({
+  'wedding-bonbonniere': 'personalised-rose-sculpture',
+  'bonbonniere-custom': 'christening-coaster-bonbonniere',
+  wholesale: 'first-tooth-favour-tag',
+})) {
+  const html = pages.get('/pages/' + service).visible;
+  assert.ok(html.includes('id="pack-prices"') && hrefs(html).has('/products/' + product), 'Missing pack comparison for ' + service);
+}
 const redirects = JSON.parse(read('vercel.json')).redirects;
 const blogInventory = JSON.parse(read('docs/shopify-blog-inventory.json'));
 for (const entry of blogInventory) {

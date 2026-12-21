@@ -144,6 +144,30 @@ async function check(service, route, detailed, [width, height]) {
     await call(page.locator('.studio-phone'));
     await openQuote(hero);
     assert.equal(await field('route').inputValue(), route);
+    if (service === 'wholesale') {
+      const planner = page.locator('#budget');
+      const first = planner.getByLabel('First quantity');
+      const second = planner.getByLabel('Second quantity');
+      const apply = planner.getByRole('button', { name: /Use quantities/ });
+      await planner.getByLabel('Print budget').fill('1234.56');
+      await first.fill('9');
+      assert.ok(await apply.isDisabled());
+      await first.fill('30');
+      await second.fill('30');
+      assert.ok(await apply.isDisabled());
+      await second.fill('75');
+      assert.deepEqual(await planner.locator('output span').allTextContents(), ['AU$41.15 each for 30', 'AU$16.46 each for 75']);
+      await field('quantity').fill('45');
+      await apply.click();
+      await planner.getByText('Cancel', { exact: true }).click();
+      assert.equal(await field('quantity').inputValue(), '45');
+      await apply.click();
+      await planner.getByText('Replace quantities', { exact: true }).click();
+      assert.equal(await field('quantity').inputValue(), '30');
+      assert.equal(await field('compareQuantity').inputValue(), '75');
+      assert.equal(posts.length, 0);
+      await fits();
+    }
     const prompt = await field('brief').getAttribute('placeholder');
     const brief = 'Example private gift project';
     await verified;
@@ -191,6 +215,11 @@ async function check(service, route, detailed, [width, height]) {
     assert.equal(payload.submissionId, posts[0].submissionId);
     assert.deepEqual(tickets, [payload.submissionId], 'Expected one verification for the same enquiry');
     assert.equal(payload.ticket, 'test-ticket');
+    if (service === 'wholesale') {
+      assert.equal(Number(payload.quantity), 30);
+      assert.match(payload.notes, /batch of 75 pieces/);
+      assert.ok(!JSON.stringify(payload).includes('1234.56'), 'Private budget sent to worker');
+    }
     assert.equal(payload.route, route);
     assert.equal(payload.sourcePath, path);
     assert.equal(payload.campaign.source, 'google');

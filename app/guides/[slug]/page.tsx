@@ -42,6 +42,10 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     {guide.takeaways && <aside className="guide-takeaways" aria-labelledby="guide-takeaways-title"><b id="guide-takeaways-title">Key takeaways</b><ul>{guide.takeaways.map(point => <li key={point}>{point}</li>)}</ul></aside>}
     <nav className="guide-contents" aria-label="In this guide"><b>In this guide</b><ol>{contents.map(section => <li key={section.id}><a href={'#' + section.id}>{section.title}</a></li>)}</ol></nav>
     <div className="guide-body">{body ? body.content : (guide.sections ?? []).map(section => <section key={section.id} id={section.id}><h2>{section.title}</h2>{section.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}{section.points && <ul>{section.points.map(point => <li key={point}>{point}</li>)}</ul>}</section>)}</div>
+    {guide.slug === 'what-affects-bulk-3d-printing-cost' && <div className="portfolio-actions">
+      <a href="/pages/wholesale#budget">Calculate your budget per piece →</a>
+      <a href="/pages/wholesale#pack-prices">Compare actual tag prices →</a>
+    </div>}
     {pieces.length > 0 && <section className="guide-pieces"><h2>Pieces in this guide</h2><div className="product-grid">{pieces.map(product => {
       const image = productPhoto(product.slug);
       const set = setLabel(product);

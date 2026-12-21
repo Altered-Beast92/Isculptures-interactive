@@ -307,3 +307,45 @@
   .end .actions {flex-direction:column;align-items:stretch;gap:0}
   .phone {justify-content:center}
 }
+
+.page :global(#range) {scroll-margin-top:var(--studio-nav)}
+.pack {
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  gap:clamp(24px,6vw,106px);border-bottom:1px solid var(--studio-line);
+  padding-block:clamp(42px,5vw,86px);scroll-margin-top:100px;
+}
+.pack>div {min-width:0}
+.pack p:not(.eyebrow) {max-width:55ch;margin-top:16px;color:var(--copy)}
+.pack a {color:var(--studio-gold);text-decoration:underline}
+.pack table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.pack th,.pack td {border-bottom:1px solid var(--studio-line);padding:12px 0;text-align:right}
+.pack th:first-child {text-align:left}
+.pack thead {font-size:14px;color:var(--studio-gold)}
+.pack td {font-weight:700}
+.pack small {display:block;color:var(--copy);font:500 14px/1.5 var(--font-manrope),sans-serif}
+.pack table+p {font-size:14px}
+.planner,.planner output {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.planner {padding:clamp(16px,2.5vw,40px);background:#211b16;border:1px solid var(--studio-line);border-radius:16px}
+.planner label {font-weight:600;font-size:14px}
+.planner input {display:block;font:inherit;font-size:17px;width:100%;min-width:0;box-sizing:border-box;background:#120f0c;color:var(--studio-paper);padding:12px;border-radius:6px;border:1px solid #796354;margin-top:6px;color-scheme:dark}
+.planner output {font:500 clamp(23px,2.3vw,37px)/1.25 var(--display);color:var(--studio-gold);font-variant-numeric:lining-nums}
+.planner :is(input,button):focus-visible {outline:2px solid var(--studio-gold);outline-offset:3px}
+.planner label:first-child,.planner output,.planner output>small,.planner>button,.planner>div {grid-column:1/-1}
+.planner button {border:0;cursor:pointer;border-radius:30px;padding:13px 18px;font:700 14px/1.4 var(--font-manrope),sans-serif;background:var(--studio-gold);color:#18130e}
+.page:has(:global(.enquiry-success)) .planner :is(button,[role=group]) {display:none}
+.planner button:disabled {opacity:.6;cursor:default}
+.planner>div button {margin:12px 10px 0 0}
+.planner>div button+button {color:var(--studio-paper);background:transparent;text-decoration:underline}
+@media(max-width:800px) {
+  .pack {grid-template-columns:1fr;gap:22px}
+  .planner {gap:12px}
+  .planner label {font-size:13px}
+  .pack small {font-size:12px}
+}
+@media(max-width:400px) {
+  .planner {padding:12px}
+  .planner output {font-size:20px}
+  .planner label {font-size:12px}
+  .pack table {font-size:14px}
+  .pack small {font-size:11px}
+}

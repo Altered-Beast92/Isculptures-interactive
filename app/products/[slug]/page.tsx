@@ -1,3 +1,4 @@
+import RelatedProducts from '../related-products';
 import SculptureStudy from '../../components/sculpture-study';
 import { notFound } from 'next/navigation';
 import { products, getProduct, etsyUrl, etsyListingUrl, priceRange, aud } from '../../../content/products';
@@ -17,7 +18,11 @@ export const generateStaticParams = () => products.map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = getProduct(slug);
-  return product ? pageMetadata(product.title, product.summary, '/products/' + slug) : {};
+  if (!product) return {};
+  const meta = pageMetadata(product.searchTitle ?? product.title, product.summary, '/products/' + slug);
+  const photo = media[product.slug as keyof typeof media][0];
+  const images = [{ url: SITE_URL + photo.src, width: photo.width, height: photo.height, alt: photo.alt }];
+  return { ...meta, openGraph: { ...meta.openGraph, images }, twitter: { ...meta.twitter, images } };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -100,6 +105,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     {about && <section className="product-about">
       <h2>About this piece</h2>
       {about.details.map(text => <p key={text}>{text}</p>)}
+      {slug === 'st-gabriel-icon-bonbonniere' && <p className="product-guide">
+        Looking for a different archangel? <a href="/products/saint-michael-the-archangel-defender-of-faith-icon">See the Saint Michael icon →</a>
+      </p>}
+      {slug === 'saint-michael-the-archangel-defender-of-faith-icon' && <p className="product-guide">
+        Looking for Saint Michael bonbonniere? Ask about the 15 cm icon in sets of five, with or without boxes.
+        {' '}<a href="/pages/bonbonniere-custom">Plan a baptism or Communion order →</a>
+      </p>}
       {guide && <p className="product-guide">Read our guide: <a href={'/guides/' + guide.slug}>{guide.title} →</a></p>}
     </section>}
 
@@ -145,9 +157,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </figure>)}</div>
     </section>}
 
+    <RelatedProducts slug={slug}/>
     <section className="product-enquiry">
       <h2>Ordering more than one?</h2>
-      <p>Names, dates and colours can change piece to piece, larger quantities bring the price per piece down, and we can quote packaging, ribbon and delivery with it. Tell us your numbers and the date you need them by.</p>
+      <p>Tell us your quantity and delivery date. We can compare two batch sizes and confirm any extra costs for individual names, packaging, ribbon and delivery.</p>
       <div className="portfolio-actions">
         <a className="primary" href={enquiry}>Get a bulk quote ↗</a>
         <a href={'tel:' + CONTACT.tel}>Or call {CONTACT.phone}</a>

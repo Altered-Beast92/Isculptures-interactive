@@ -16,6 +16,8 @@ import MockupNote from '../../components/mockup-note';
 import EnquiryForm, { DetailedEnquiryLink } from '../../components/enquiry-form';
 import StudioRange from '../../components/studio-range';
 import BatchPreview from '../../components/batch-preview';
+import PackPrices, { hasPackPrices } from './pack-prices';
+import BatchBudget from './batch-budget';
 import OrderHighlights from './order-highlights';
 import styles from './landing.module.css';
 
@@ -163,25 +165,30 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </section>
 
         <div className={styles.frame}>
-          {slug === 'wholesale' && <section className={styles.range} id="range" aria-labelledby="range-title">
-            <p className={styles.eyebrow}>The studio range</p>
-            <div className={styles.rangeHead}>
-              <h2 id="range-title">What we print <em>in bulk</em></h2>
-              <a className={styles.profile} href="#quote">Quote a custom design <span aria-hidden="true">↑</span></a>
-            </div>
-            <StudioRange collection="wholesale"/>
-            <div className={styles.reorder} id="batch" data-reveal>
-              <div>
-                <p className={styles.eyebrow}>Batch preview</p>
-                <h3>How many pieces?</h3>
-                <p>Start with one design and preview it in sets of 10, 50 or 100. Custom batches start at 10. We can quote two quantities so you can compare the cost per piece.</p>
-                <a href="#quote">Compare quantities <span aria-hidden="true">↑</span></a>
-                <p>Restocking a range? Plan a pilot batch and regular deliveries around your sales calendar.</p>
-                <a href="/pages/ongoing-supply">Contract 3D printing <span aria-hidden="true">↗</span></a>
+          {slug === 'wholesale' && <div id="range">
+            <BatchBudget/>
+            <PackPrices service={slug}/>
+            <section className={styles.range} aria-labelledby="range-title">
+              <p className={styles.eyebrow}>The studio range</p>
+              <div className={styles.rangeHead}>
+                <h2 id="range-title">What we print <em>in bulk</em></h2>
+                <a className={styles.profile} href="#quote">Quote a custom design <span aria-hidden="true">↑</span></a>
               </div>
-              <BatchPreview/>
-            </div>
-          </section>}
+              <StudioRange collection="wholesale"/>
+              <div className={styles.reorder} id="batch" data-reveal>
+                <div>
+                  <p className={styles.eyebrow}>Batch preview</p>
+                  <h3>How many pieces?</h3>
+                  <p>Start with one design and preview it in sets of 10, 50 or 100. Custom batches start at 10. We can quote two quantities so you can compare the cost per piece.</p>
+                  <a href="#quote">Compare quantities <span aria-hidden="true">↑</span></a>
+                  <p>Restocking a range? Plan a pilot batch and regular deliveries around your sales calendar.</p>
+                  <a href="/pages/ongoing-supply">Contract 3D printing <span aria-hidden="true">↗</span></a>
+                </div>
+                <BatchPreview/>
+              </div>
+            </section>
+          </div>}
+          {slug !== 'wholesale' && hasPackPrices(slug) && <PackPrices service={slug}/>}
 
           {service.facts && service.facts.length > 0 && <dl className={styles.facts}>{service.facts.map(fact =>
             <div key={fact.label} data-reveal><dt>{fact.label}</dt><dd>{fact.href ? <a href={fact.href}>{fact.value}</a> : fact.value}</dd></div>

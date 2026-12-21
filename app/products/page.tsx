@@ -9,6 +9,15 @@ export const metadata = pageMetadata(
   '/products',
 );
 
+const shelf = [
+  ['saint-charbel-statue', 'Saint Charbel, standing'],
+  ['saint-charbel', 'Saint Charbel, seated'],
+  ['jesus-christ-sacred-heart', 'Sacred Heart of Jesus'],
+  ['immaculate-mary-statue', 'Immaculate Mary'],
+  ['saint-dominic-de-guzman-statue', 'Saint Dominic'],
+];
+const heights = ['15cm', '20cm', '25cm', '30cm'];
+
 export default function ProductsPage() {
   const schema = {
     '@context': 'https://schema.org',
@@ -33,6 +42,25 @@ export default function ProductsPage() {
     <p className="section-tag">STATUES, ICONS &amp; BONBONNIERE</p>
     <h1>Pieces we make</h1>
     <p className="document-lede">Statues, icons and favours made in our Sydney studio. View sizes, colours and prices here, then buy on Etsy or ask us about a custom batch.</p>
+
+    <details className="statue-prices">
+      <summary>Compare statue prices by height</summary>
+      <p>Measure the clear height of your shelf and leave space to lift the statue out. Prices below are per piece before delivery.</p>
+      <table className="product-sizes">
+        <thead><tr><th scope="col">Statue</th>{heights.map(height => <th scope="col" key={height}>{height}</th>)}</tr></thead>
+        <tbody>{shelf.map(([slug, label]) => {
+          const product = products.find(item => item.slug === slug);
+          if (!product) throw new Error('Missing statue ' + slug);
+          return <tr key={slug}>
+            <th scope="row"><a href={'/products/' + slug}>{label}</a></th>
+            {heights.map(height => {
+              const option = product.sizes.find(item => item.label === height);
+              return <td key={height}>{option ? aud(option.price) : '—'}</td>;
+            })}
+          </tr>;
+        })}</tbody>
+      </table>
+    </details>
 
     <div className="product-grid">{products.map(product => {
       const photo = media[product.slug as keyof typeof media][0];

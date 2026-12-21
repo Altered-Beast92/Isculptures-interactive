@@ -103,6 +103,10 @@ footer.studio-footer {position:relative;padding:clamp(50px,5vw,96px) var(--studi
  .studio-action span {display:none}
  .studio-header .studio-action{font-size:12px;padding:0 9px}
 }
+@media(max-width:350px){
+ .studio-header > nav {padding-inline:10px;gap:4px}
+ .studio-header .studio-toggle {margin-right:0}
+}
 @media(max-height:615px){:root{--studio-nav:60px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
