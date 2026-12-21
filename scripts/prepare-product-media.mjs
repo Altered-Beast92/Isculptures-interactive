@@ -1,9 +1,9 @@
 // Downloads the studio's own Etsy listing photographs and converts them for the site.
 // Etsy blocks scripted requests to listing pages, but not to its image CDN, so the URLs
 // below were collected from the rendered pages and are recorded here for provenance.
-// Re-run after adding a URL; existing files are overwritten in place.
+// Re-run after adding a URL. Keep manually revised photos, including blurred names.
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const sources = {
   'saint-charbel-statue': ['Saint Charbel statue in white, standing with hands clasped', [
@@ -71,14 +71,20 @@ const sources = {
 const url = part => `https://i.etsystatic.com/53457944/r/il/${part.replace('il_794xN', 'il_fullxfull')}.jpg`;
 
 await mkdir('public/products', { recursive: true });
+const current = JSON.parse(await readFile('content/product-media.json', 'utf8'));
 const media = {};
 for (const [slug, [alt, parts]] of Object.entries(sources)) {
   const images = [];
   for (const [index, part] of parts.entries()) {
+    const name = index ? `${slug}-${index + 1}` : slug;
+    const revised = current[slug]?.find(photo => photo.src.startsWith(`/products/${name}.webp?v=`));
+    if (revised) {
+      images.push(revised);
+      continue;
+    }
     const response = await fetch(url(part));
     if (!response.ok) throw new Error(`${slug} image ${index + 1}: Etsy returned ${response.status}`);
     const buffer = Buffer.from(await response.arrayBuffer());
-    const name = index ? `${slug}-${index + 1}` : slug;
     const pipeline = () => sharp(buffer).rotate();
     const full = await pipeline().resize({ width: 1200, height: 1500, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(`public/products/${name}.webp`);
     const small = await pipeline().resize({ width: 640, height: 800, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(`public/products/${name}-small.webp`);

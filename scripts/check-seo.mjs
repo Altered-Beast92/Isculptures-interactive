@@ -202,10 +202,11 @@ for (const url of urls) {
     const image = attrs(tag);
     assert.ok('alt' in image, `Missing image alt: ${url}`);
     assert.ok(Number(image.width) > 0 && Number(image.height) > 0, `Missing image dimensions: ${url}`);
-    if (image.src?.startsWith('/')) assert.ok(fs.existsSync(path.join(root, image.src)), `Missing image: ${image.src}`);
+    // A cache version belongs to the URL, not the exported filename.
+    if (image.src?.startsWith('/')) assert.ok(fs.existsSync(path.join(root, new URL(image.src, url).pathname)), `Missing image: ${image.src}`);
     for (const candidate of (image.srcSet || image.srcset || '').split(',').filter(Boolean)) {
       const source = candidate.trim().split(/\s+/)[0];
-      if (source.startsWith('/')) assert.ok(fs.existsSync(path.join(root, source)), `Missing responsive image: ${source}`);
+      if (source.startsWith('/')) assert.ok(fs.existsSync(path.join(root, new URL(source, url).pathname)), `Missing responsive image: ${source}`);
     }
   }
   pages.set(location.pathname, { visible, url });

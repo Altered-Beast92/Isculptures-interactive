@@ -1,7 +1,7 @@
 {
   "saint-charbel-statue": [
     {
-      "src": "/products/saint-charbel-statue.webp",
+      "src": "/products/saint-charbel-statue.webp?v=2",
       "alt": "Saint Charbel statue in white, standing with hands clasped",
       "width": 1080,
       "height": 1329,
@@ -17,7 +17,7 @@
   ],
   "jesus-christ-sacred-heart": [
     {
-      "src": "/products/jesus-christ-sacred-heart.webp",
+      "src": "/products/jesus-christ-sacred-heart.webp?v=2",
       "alt": "Jesus Christ “Sacred Heart” statue with arms outstretched",
       "width": 1089,
       "height": 1500,
@@ -85,7 +85,7 @@
   ],
   "virgin-mary-and-jesus-icon": [
     {
-      "src": "/products/virgin-mary-and-jesus-icon.webp",
+      "src": "/products/virgin-mary-and-jesus-icon.webp?v=2",
       "alt": "Arched icon of the Virgin Mary holding the infant Jesus",
       "width": 1017,
       "height": 1500,
@@ -103,14 +103,14 @@
   ],
   "st-gabriel-icon-bonbonniere": [
     {
-      "src": "/products/st-gabriel-icon-bonbonniere.webp",
+      "src": "/products/st-gabriel-icon-bonbonniere.webp?v=2",
       "alt": "Boxed Saint Gabriel icon bonbonnieres finished with pale blue ribbon",
       "width": 1200,
       "height": 800,
       "smallWidth": 640
     },
     {
-      "src": "/products/st-gabriel-icon-bonbonniere-2.webp",
+      "src": "/products/st-gabriel-icon-bonbonniere-2.webp?v=2",
       "alt": "Close-up of personalised lettering on a Saint Gabriel icon base",
       "width": 1080,
       "height": 721,
@@ -119,14 +119,14 @@
   ],
   "christening-coaster-bonbonniere": [
     {
-      "src": "/products/christening-coaster-bonbonniere.webp",
+      "src": "/products/christening-coaster-bonbonniere.webp?v=2",
       "alt": "Personalised white christening coaster with a cross and dove",
       "width": 1125,
       "height": 1500,
       "smallWidth": 600
     },
     {
-      "src": "/products/christening-coaster-bonbonniere-2.webp",
+      "src": "/products/christening-coaster-bonbonniere-2.webp?v=2",
       "alt": "Personalised white christening coaster with a cross and dove",
       "width": 1125,
       "height": 1500,
@@ -167,7 +167,7 @@
   ],
   "saint-peter-keeper-of-keys": [
     {
-      "src": "/products/saint-peter-keeper-of-keys.webp",
+      "src": "/products/saint-peter-keeper-of-keys.webp?v=2",
       "alt": "Saint Peter statue holding the keys of heaven",
       "width": 1200,
       "height": 1500,
@@ -210,21 +210,21 @@
   ],
   "personalised-christmas-tree": [
     {
-      "src": "/products/personalised-christmas-tree.webp",
+      "src": "/products/personalised-christmas-tree.webp?v=2",
       "alt": "Personalised tiered Christmas trees in green and white with red bases and name stars",
       "width": 864,
       "height": 1184,
       "smallWidth": 584
     },
     {
-      "src": "/products/personalised-christmas-tree-2.webp",
+      "src": "/products/personalised-christmas-tree-2.webp?v=2",
       "alt": "Personalised tiered Christmas trees in green and white with red bases and name stars",
       "width": 937,
       "height": 1500,
       "smallWidth": 500
     },
     {
-      "src": "/products/personalised-christmas-tree-3.webp",
+      "src": "/products/personalised-christmas-tree-3.webp?v=2",
       "alt": "Personalised tiered Christmas trees in green and white with red bases and name stars",
       "width": 858,
       "height": 1500,
@@ -265,7 +265,7 @@
   ],
   "first-tooth-favour-tag": [
     {
-      "src": "/products/first-tooth-favour-tag.webp",
+      "src": "/products/first-tooth-favour-tag.webp?v=2",
       "alt": "Tooth-shaped personalised tags in white and purple, tied to favour jars with lace ribbon",
       "width": 1196,
       "height": 900,
@@ -274,7 +274,7 @@
   ],
   "pantocrator-icon-bonbonniere": [
     {
-      "src": "/products/pantocrator-icon-bonbonniere.webp",
+      "src": "/products/pantocrator-icon-bonbonniere.webp?v=2",
       "alt": "A boxed Christ Pantocrator icon favour with a personalised name on the base and a white ribbon",
       "width": 682,
       "height": 716,
@@ -283,7 +283,7 @@
   ],
   "personalised-rose-sculpture": [
     {
-      "src": "/products/personalised-rose-sculpture.webp",
+      "src": "/products/personalised-rose-sculpture.webp?v=2",
       "alt": "Yellow rose sculptures on black bases cut with a personalised inscription",
       "width": 1080,
       "height": 712,
@@ -292,7 +292,7 @@
   ],
   "saint-elias-icon-bonbonniere": [
     {
-      "src": "/products/saint-elias-icon-bonbonniere.webp",
+      "src": "/products/saint-elias-icon-bonbonniere.webp?v=2",
       "alt": "White arched Saint Elias icon favour with an inscription on the base",
       "width": 761,
       "height": 974,
