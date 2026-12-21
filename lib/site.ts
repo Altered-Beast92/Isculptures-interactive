@@ -15,7 +15,7 @@ export const showStatuesLink = (pathname: string) =>
   !LANDING_PAGES.includes(pathname) || pathname === '/pages/bonbonniere-custom';
 export const CONTACT = { name: 'Impeccable Sculptures', legalName: 'Impeccable Sculptures', email: 'info@isculptures.com.au', phone: '0437 383 684', tel: '+61437383684' };
 // The branded card shown when any page is shared; project pages swap in their own photograph.
-export const SHARE_IMAGE = { url: SITE_URL + '/brand/impeccable-sculptures-share.jpg', width: 1200, height: 630, alt: 'Impeccable Sculptures, custom 3D printing in Sydney, with photographs of rose sculptures, boxed event favours and gift boxes' };
+export const SHARE_IMAGE = { url: SITE_URL + '/brand/impeccable-sculptures-share.jpg?v=2', width: 1200, height: 630, alt: 'Impeccable Sculptures, custom 3D printing in Sydney, with photographs of rose sculptures, boxed event favours and gift boxes' };
 
 // --- Google Business Profile alignment -------------------------------------
 // The profile is a service-area listing, so its street address is hidden. The site
@@ -58,7 +58,7 @@ export const CONTENT_DATES = {
   projects: { published: '2026-09-04', updated: '2026-09-11' },
   services: { published: '2026-09-06', updated: '2026-09-11' },
   site: { published: '2026-09-04', updated: '2026-09-11' },
-  home: { updated: '2026-12-18' },
+  home: { updated: '2026-12-22' },
   enquiry: { updated: '2026-12-18' },
 };
 export const displayDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

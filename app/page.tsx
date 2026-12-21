@@ -1,11 +1,12 @@
 import OccasionHero from './components/occasion-hero';
 import { featuredTestimonials } from '../content/testimonials';
 import { reviewedBusiness } from '../lib/reviews';
-import { guidesByUpdated } from '../lib/guides';
+import { guidesByUpdated, productPhoto } from '../lib/guides';
+import { getProduct } from '../content/products';
 import { SOURCE_LABELS } from '../content/types';
 import { CONTACT, SITE_URL, GBP_URL } from '../lib/site';
 import StudioRange from './components/studio-range';
-import BatchPreview from './components/batch-preview';
+import SetPrices from './components/set-prices';
 import MaterialsExplorer from './components/materials-explorer';
 import styles from './homepage.module.css';
 
@@ -19,6 +20,13 @@ const faqs = [
   { q: 'Can I reorder the same design?', a: 'Yes. Let us know the quantity per batch and your delivery schedule. We can plan repeat supply around your business or event calendar.' },
   { q: 'Do you deliver across Australia?', a: 'Yes. We print in Sydney and quote freight against your order and postcode. Let us know when you need the pieces in hand so we can check timing.' },
 ];
+
+// The same catalogue prices as the product page. A changed label format fails the build.
+const tagSets = getProduct('first-tooth-favour-tag')!.sizes.map(size => {
+  const count = Number(/^Set of (\d+)$/.exec(size.label)?.[1]);
+  if (!count) throw new Error('Unknown first tooth tag set size: ' + size.label);
+  return { count, total: size.price };
+});
 
 export default function Home() {
   const reviews = featuredTestimonials();
@@ -34,11 +42,11 @@ export default function Home() {
       <div className={styles.trade} id="b2b" data-reveal>
         <div>
           <div className={styles.eyebrow}>Businesses &amp; retailers</div>
-          <h2>One design, <em>a full range.</em></h2>
-          <p>See how a single piece looks in a batch of 10, 50 or 100. Custom runs start at 10 pieces. Send us two quantities and we’ll compare the price per piece for your design.</p>
-          <div className={styles.routes}><a href="/pages/wholesale">Bulk &amp; wholesale orders ↗</a><a href="/pages/ongoing-supply">Contract &amp; repeat production ↗</a></div>
+          <h2>One design, <em>any quantity.</em></h2>
+          <p>Larger batches can bring down the price per piece, as our first tooth tags show. Custom runs start at 10 pieces. Tell us two quantities and we’ll price both for your design.</p>
+          <div className={styles.routes}><a className="studio-action" href="/pages/wholesale#quote">Compare two quantities <span aria-hidden="true">↗</span></a><a href="/pages/wholesale">Bulk &amp; wholesale orders ↗</a></div>
         </div>
-        <BatchPreview/>
+        <SetPrices href="/products/first-tooth-favour-tag" photo={productPhoto('first-tooth-favour-tag')} sets={tagSets}/>
       </div>
     </section>
     {/* Preserve the old section link in existing previews and bookmarks. */}

@@ -248,6 +248,8 @@ nav.guide-contents{display:block;height:auto;border-bottom:0}
 .guide-pieces{margin:48px 0 0}
 .guide-pieces h2{font-family:var(--font-playfair),serif;font-weight:500;font-size:28px;color:var(--cream);margin:0}
 .guide-pieces .product-grid{margin-top:22px}
+/* One piece keeps its card size instead of stretching across the page. */
+.guide-pieces .product-card:only-child{max-width:420px}
 .guide-pieces .product-card-body h3{font-family:var(--font-playfair),serif;font-weight:500;font-size:19px;line-height:1.25;margin:0;color:var(--cream)}
 .guide-card-photo{padding:0;overflow:hidden}
 .guide-card-photo img{width:100%;height:auto;display:block;aspect-ratio:16/10;object-fit:cover;background:#e2ded4}

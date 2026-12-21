@@ -24,9 +24,7 @@ export default function PersonalisedWeddingBonbonniere() {
         with ribbon, or come unboxed if you'd rather present them your own way.
       </p>
       <p>
-        Our <a href="/work/personalised-rose-sculptures">rose sculptures in the gallery</a> show yellow roses on black bases,
-        with different wording on each base. That's worth knowing for a wedding: every guest's rose can carry their own name,
-        so it doubles as a place card.
+        Every base can carry the same line, or each guest's rose can have their own name so it doubles as a place card.
       </p>
 
       <h3>2. A Saint Gabriel icon for a church wedding</h3>
