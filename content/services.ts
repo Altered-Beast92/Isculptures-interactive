@@ -49,7 +49,7 @@ const FAVOUR_PACKAGING = {
 };
 export const services: Service[] = [
   {
-    slug: 'wholesale', updated: '2026-12-21', route: 'supply',
+    slug: 'wholesale', updated: '2026-12-22', route: 'supply',
     title: 'Bulk 3D printing in Sydney from 10 pieces',
     heading: 'Bulk & wholesale 3D printing',
     description: 'Plan a wholesale order from 10 pieces. Compare two batch sizes and get a free mockup for gifts, collectibles or retail stock. Australia-wide delivery from Sydney.',

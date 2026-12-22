@@ -1,16 +1,12 @@
 'use client';
 
 import { useRef } from 'react';
+import { createTags } from './create-tags';
 import { useBatchScene } from './use-batch-scene';
 import styles from './set-prices.module.css';
 
 export type SetPrice = { count: number; total: number };
 type Photo = { smallSrc: string; alt: string };
-
-async function createTags(canvas: HTMLCanvasElement, count: number, signal: AbortSignal) {
-  const [{ createBatchScene }, { tagDesign }] = await Promise.all([import('./batch-scene'), import('./tag-design')]);
-  if (!signal.aborted) return createBatchScene(canvas, count, signal, tagDesign);
-}
 
 /** The first tooth tag in each catalogue set size, with that set's price and a photo of the real thing. */
 export default function SetPrices({ href, photo, sets }: { href: string; photo: Photo; sets: SetPrice[] }) {

@@ -33,10 +33,12 @@ const extrude = (loops: T.Shape[], from: number, depth: number) =>
 
 export const tagDesign: BatchDesign = {
   layouts: {
+    1:   { columns: 1,  rows: 1,  span: 1.45, elevation: .2, yaw: .26 },
     5:  { columns: 5,  rows: 1, span: 4.25, elevation: .24, yaw: .2 },
     10: { columns: 5,  rows: 2, span: 4.35, elevation: .46, yaw: .22 },
     20: { columns: 5,  rows: 4, span: 5,    elevation: .6,  yaw: .22 },
     50: { columns: 10, rows: 5, span: 8.9,  elevation: .68, yaw: .18 },
+    100: { columns: 10, rows: 10, span: 11.6,elevation: .78, yaw: .16 },
   },
   shadowLight: { from: [-2, 8, 5.6], intensity: 5.2 },
   build(add) {

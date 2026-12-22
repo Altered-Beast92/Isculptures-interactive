@@ -5,7 +5,7 @@ import styles from './studio-range.module.css';
 const concept = (name: string, alt: string) => ({ src: '/studio/' + name + '.webp', width: 1440, smallWidth: 720, height: 1080, alt });
 
 const pieces = {
-  bulk: { href: '/pages/wholesale', title: 'Bulk & wholesale', description: 'Compare batch sizes for your brand or retail range.', photo: concept('wholesale', 'Sculptural knots on individual display bases') },
+  bulk: { href: '/pages/wholesale', title: 'Bulk & wholesale', description: 'Compare batch sizes for your brand or retail range.', photo: concept('wholesale', 'Rows of white tooth-shaped favour tags with coloured trim') },
   corporate: { href: '/pages/events-custom-gifts', title: 'Corporate gifts', description: 'Branded conference gifts, team keepsakes and event giveaways.', photo: concept('events-custom-gifts', 'Matching presentation boxes with branded keepsakes') },
   toys: { href: '/pages/custom-toy-making', title: 'Toys & collectibles', description: 'Designer toys, mascot figures and tabletop pieces from your original artwork.', photo: concept('custom-toy-making', 'Three space explorer figures in orange, ivory and teal') },
   awards: { href: '/pages/trophies-awards', title: 'Awards & trophies', description: 'Matching sets with your logo, a name and a category on each award.', photo: concept('trophies-awards', 'Three gold presentation trophies on green and gold bases') },

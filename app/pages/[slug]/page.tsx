@@ -27,7 +27,7 @@ export function generateStaticParams() { return services.map(({ slug }) => ({ sl
 const renders: Record<string, string> = {
   'trophies-awards': 'Three gold presentation trophies with green and gold bases',
   'custom-toy-making': 'Three designer astronaut collectibles in ivory, orange and teal',
-  wholesale: 'Colourful geometric knot sculptures on individual display bases',
+  wholesale: 'Rows of white tooth-shaped favour tags with purple, pink, blue and gold trim',
   'ongoing-supply': 'A batch of matching fluted desk pieces in ivory and gold',
   'events-custom-gifts': 'Matching dark presentation boxes with a gold-rimmed ARC Forum logo disc',
 };
