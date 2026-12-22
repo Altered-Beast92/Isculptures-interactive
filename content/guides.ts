@@ -129,16 +129,18 @@ export const guides: Guide[] = [
   },
   {
     slug: 'bulk-3d-printing-quote-checklist', title: 'What to include in a bulk 3D printing quote request',
-    updated: '2026-12-14',
-    summary: 'What to send us so we can quote your bulk order properly, even if you don’t have a 3D file yet.',
+    summary: 'What to send for a bulk 3D printing quote: photos and files, size, quantity and versions, colours, packing, delivery and the date you need it in hand.',
     category: 'PLANNING YOUR ORDER', image: 'event-favours', project: 'ribbon-finished-event-favours',
-    service: 'wholesale', serviceLabel: 'Bulk & trade orders',
-    sections: [
-      { id: 'purpose', title: 'Start with what it’s for', paragraphs: ['Tell us what the product is and who it’s for. A shop might need a boxed souvenir for each sale. A conference organiser might want a miniature product replica with a logo on the base. A photo or rough sketch is plenty to start with. You don’t need a finished model.', 'Give rough dimensions in millimetres and point out which measurements matter. If the piece needs to fit a display shelf or gift box, include the space available inside it.'] },
-      { id: 'quantity', title: 'Quantity and versions', paragraphs: ['Tell us how many you need in this order, then list anything that changes between pieces, like names, colours, sizes or designs. Ten identical pieces are a different job to ten with individual names.', 'If you’ll reorder, give the quantity per batch and your rough yearly total separately. Mark estimates as estimates so we quote the order you’re actually ready to place.'] },
-      { id: 'delivery', title: 'When and where it’s going', paragraphs: ['Include the delivery postcode and the date you need the pieces in your hands. For events, give the event date too. Design, approval, printing, packaging and freight all have to fit into that time.', 'If you have a budget, say whether it’s meant to cover design, packaging and delivery or just the pieces. We’ll confirm lead time and price once we’ve looked at the brief.'] },
-      { id: 'checklist', title: 'Checklist', paragraphs: ['Copy these into your enquiry. If you don’t know something yet, just write “not sure”.'], points: ['What it is, what it’s for, and a photo or file', 'Rough dimensions and anything it has to fit', 'Quantity for this order and number of versions', 'Personalisation, colour and finish', 'Boxes, labels or other packaging', 'Delivery postcode, the date you need it and the event date', 'Budget and whether you’ll reorder'] },
+    service: 'wholesale', serviceLabel: 'Bulk & trade orders', enquiryRoute: 'supply',
+    updated: '2026-12-22', readMinutes: 6,
+    takeaways: [
+      'You don’t need a 3D file: a photo, sketch or description is enough to quote, and every quote comes with a free design mockup.',
+      'Photograph the reference from the front, side and back, with a ruler or tape measure beside it for scale.',
+      'List the quantity by design, size and colour; a batch can mix all three.',
+      'Allow at least two weeks, and at least three weeks for 50 pieces or more, counting back from the day you need them in hand.',
     ],
+    products: ['personalised-rose-sculpture', 'first-tooth-favour-tag'],
+    hero: { source: 'work', key: 'yellow-rose-sculptures' },
   },
   {
     slug: 'ordering-custom-event-favours', title: 'How to order custom event favours',
